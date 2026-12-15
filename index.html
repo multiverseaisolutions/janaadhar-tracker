@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JanAadhar election tracker</title>
+<meta name="claude:search" content="A bilingual Hindi and English election tracker for Uttar Pradesh 2022, Punjab 2022 and Lok Sabha 2024, built on Election Commission results. It shows each seat, the closest contests with automatic daily news and YouTube scores from Claude (by default national news 32%, local news 48%, YouTube 20%) that the user can override, and per-seat candidate lists from news, with the sitting member assumed until a source says otherwise, by-elections and vacancies since the general election, and the 2026 delimitation law as recorded by PRS. A separate scenario panel starts from the last actual result and moves seats with those news scores; it is arithmetic, not a forecast. Entries such as seat scores, an update log and monthly notes are saved.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf7,#0e1418);--ink:light-dark(#13242e,#e8eef2);--mut:light-dark(#4d5f6a,#a9b8c2);--line:light-dark(#d9dfe3,#2a3842);--card:light-dark(#ffffff,#152029);
+--act:light-dark(#0d47a1,#7fb0ff);--actbg:light-dark(#eaf2ff,#10233f);--actd:#0d47a1;
+--pre:light-dark(#b71c1c,#ff8a80);--prebg:light-dark(#fff1f0,#3a1414);--pred:#b71c1c;--ok:light-dark(#1b6e3a,#7fd69f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+:lang(hi) body,html[lang=hi] body{font-family:"Noto Sans Devanagari",Overpass,system-ui,sans-serif}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+h2{font-size:clamp(22px,3vw,30px);font-weight:800}
+h3{font-size:18px;font-weight:800}
+p{margin:.3em 0 .8em;max-width:72ch}
+a{color:var(--act)}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.sub{color:var(--mut);margin:0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:6px max(4vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--line)}
+nav a.on{background:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}
+body:not(.isowner) .owneronly{display:none!important}
+body.isowner .viewonly{display:none!important}
+.gr{width:100%;height:auto;display:block;color:var(--ink)}
+.gr text{font-size:12px;fill:var(--mut)}
+figure.card{margin:12px 0}figure.card figcaption{font-weight:700;margin-bottom:6px}
+.seatgr{margin-top:10px}
+.seatcard h3{margin:0 0 4px}
+.tkr{background:var(--card);border-bottom:1px solid var(--line)}
+.tkw{display:flex;align-items:center;gap:8px;max-width:1240px;margin:0 auto;padding:4px max(4vw,16px)}
+.tkl{font-weight:800;font-size:13px;background:#b91c1c;color:#fff;border-radius:4px;padding:2px 8px;flex:none}
+.tkv{flex:1;overflow:hidden;white-space:nowrap;min-height:28px;display:flex;align-items:center}
+.tkt{display:inline-block;padding-left:100%;animation:tk var(--tkd,60s) linear infinite}
+.tkv:hover .tkt,.tkv:focus-within .tkt,.tkr.paused .tkt{animation-play-state:paused}
+.tkt .it{margin-right:40px}.tkc{font-size:12px;border-radius:4px;padding:1px 6px;margin-right:4px;background:var(--line)}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.tkt{animation:none;padding-left:0}}
+#tkList{max-width:1240px;margin:0 auto;padding:4px max(4vw,16px) 10px}#tkList li{margin:4px 0}
+details.calc{margin:14px 0}details.calc>summary{cursor:pointer;font-weight:600;min-height:32px}
+.cands ul{margin:6px 0 0;padding-left:18px}.cands li{margin:4px 0}.cst{display:inline-block;font-size:12px;border-radius:4px;padding:1px 6px;margin-left:4px;background:var(--line)}.cst.ann{background:#166534;color:#fff}.cst.prob{background:#92400e;color:#fff}
+.scroll{overflow-x:auto}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:100%}
+textarea{min-height:70px}
+label{display:block;font-size:14px;color:var(--mut);font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.lang{display:flex;gap:6px}
+.cd{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.cd div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cd b{font-size:28px;display:block;line-height:1.1}
+.cd small{color:var(--mut);font-size:13px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0}
+.act{background:var(--actbg);border-top:6px solid var(--act)}
+.pre{background:var(--prebg);border-top:6px solid var(--pre)}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;color:#fff;margin-bottom:8px}
+.act .tag{background:var(--actd)}.pre .tag{background:var(--pred)}
+.act h2{color:var(--act)}.pre h2{color:var(--pre)}
+.big{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1}
+.stack-bar{display:flex;height:44px;border-radius:8px;overflow:hidden;position:relative;margin:12px 0 4px;background:var(--line)}
+.stack-bar span{height:100%}
+.maj{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:8px 0}
+.legend b{font-weight:800}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.note{font-size:14px;color:var(--mut)}
+.warn{border-left:4px solid var(--pre);background:var(--card);padding:10px 12px;border-radius:6px;font-size:15px;margin:10px 0}
+.sugc{border:1px dashed var(--pre);border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.sugc .lbl{display:inline-block;font-size:12px;font-weight:700;background:#7c2d12;color:#fff;border-radius:4px;padding:1px 6px;margin-bottom:4px}
+.sugc .src a{margin-right:10px;word-break:break-all}
+.info{border-left:4px solid var(--act);background:var(--card);padding:10px 12px;border-radius:6px;font-size:15px;margin:10px 0}
+.sl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:10px;align-items:center;margin:4px 0}
+.sl input{min-height:44px;padding:0;border:0;background:none;accent-color:var(--pre)}
+.sl output{font-weight:800;text-align:right}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.res div{background:var(--card);border-radius:10px;padding:10px;border:1px solid var(--line)}
+.res b{display:block;font-size:30px;line-height:1.1}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:800;white-space:nowrap}
+th button{min-height:32px;padding:2px 6px;border:0;background:none;font-size:13px;color:var(--mut)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover{background:var(--line)}
+.ptag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.row>*{flex:1 1 140px}
+.row>button{flex:0 0 auto}
+.save{font-size:14px;color:var(--mut)}
+dialog{border:0;border-radius:14px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .in{padding:18px;border-top:6px solid var(--pre)}
+.total{font-size:44px;font-weight:800;color:var(--pre);line-height:1}
+.chk{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chk input[type=checkbox]{width:24px;height:24px;min-height:24px;flex:none}
+.chk span{flex:1 1 200px}
+.chk input[type=date]{flex:0 1 170px}
+svg text{fill:var(--mut);font-size:12px}
+.pg{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.res b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.mt{margin:4px 0 12px}
+.mth{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;font-size:15px}
+.mtb{position:relative;height:12px;border-radius:6px;background:var(--line);margin:8px 0 4px}
+.mtb .mid{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--mut)}
+.mtb i{position:absolute;top:-6px;width:8px;height:24px;margin-left:-4px;border-radius:4px;background:var(--pre);box-shadow:0 0 0 2px var(--card)}
+.mts{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
+@media(max-width:600px){
+html{scroll-padding-top:110px}
+header.band{padding-top:16px}
+.cd{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.cd div{padding:6px 10px;border-radius:8px}
+.cd b{font-size:15px;line-height:1.25}
+.cd small{font-size:12px;line-height:1.3}
+.cd b+small{display:none}
+.cd .bar{margin-top:4px}
+nav .scroll{flex-wrap:wrap;overflow-x:visible;gap:2px;padding:4px 10px}
+nav a{padding:6px 9px;font-size:14px}
+#seatTbl tr{grid-template-columns:2.2em minmax(0,1fr) auto;grid-template-areas:"no cons mar" ". win pty" ". run area";column-gap:8px;row-gap:1px}
+#keyTbl tr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cons mar" "win pos" "run area" "now now" "cand cand";column-gap:8px;row-gap:1px}
+#seatTbl td,#keyTbl td{padding:0}
+#seatTbl td::before,#keyTbl td::before{content:none}
+#seatTbl td:nth-child(1){grid-area:no;text-align:start;color:var(--mut)}
+#seatTbl td:nth-child(2){grid-area:cons}
+#seatTbl td:nth-child(3){grid-area:area}
+#seatTbl td:nth-child(4){grid-area:win}
+#seatTbl td:nth-child(5){grid-area:pty}
+#seatTbl td:nth-child(6){grid-area:run}
+#seatTbl td:nth-child(7){grid-area:mar}
+#keyTbl td:nth-child(1){grid-area:cons}
+#keyTbl td:nth-child(2){grid-area:area}
+#keyTbl td:nth-child(3){grid-area:win}
+#keyTbl td:nth-child(4){grid-area:run}
+#keyTbl td:nth-child(5){grid-area:mar}
+#keyTbl td:nth-child(6){grid-area:now}
+#keyTbl td:nth-child(7){grid-area:cand}
+#keyTbl td:nth-child(8){grid-area:pos}
+#seatTbl td:nth-child(3),#seatTbl td:nth-child(5),#seatTbl td:nth-child(7),#keyTbl td:nth-child(2),#keyTbl td:nth-child(5),#keyTbl td:nth-child(8){text-align:end;justify-self:end}
+#seatTbl td:nth-child(3),#seatTbl td:nth-child(6),#keyTbl td:nth-child(2),#keyTbl td:nth-child(4),#keyTbl td:nth-child(6),#keyTbl td:nth-child(7){font-size:12px;color:var(--mut)}
+#seatTbl td:nth-child(6)::before,#seatTbl td:nth-child(7)::before,#keyTbl td:nth-child(4)::before,#keyTbl td:nth-child(5)::before,#keyTbl td:nth-child(6)::before,#keyTbl td:nth-child(7)::before,#keyTbl td:nth-child(8)::before{content:attr(data-l) ": ";float:none;width:auto;margin:0;font-size:12px;color:var(--mut)}
+#keyTbl td:has(> .nil:only-child){display:none}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(c.closest('table').rows[0].cells[i]?.textContent||'').replace(/[▲▼]/g,'').trim()}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div class="top">
+  <div>
+   <h1 data-t="title">JanAadhar 2024–2029 tracker</h1>
+   <p class="sub" data-t="subtitle">Official results kept apart from predictions. Blue is what happened. Red is an estimate.</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+   <button id="lang-en" class="on" type="button">English</button>
+   <button id="lang-hi" type="button">हिन्दी</button>
+  </div>
+ </div>
+ <div class="cd" id="countdowns"></div>
+ <p class="note owneronly" id="savestate" data-t="saveLoading">Loading saved entries…</p>
+</div></header>
+
+<nav><div class="scroll">
+ <a href="#actual" data-v="actual" data-t="navActual">Actual results</a>
+ <a href="#up2027" data-v="up2027" data-t="navUP">UP 2027</a>
+ <a href="#pb2027" data-v="pb2027" data-t="navPB">Punjab 2027</a>
+ <a href="#india2029" data-v="india2029" data-t="navLS">India 2029</a>
+ <a href="#tracker" data-v="tracker" data-t="navTracker">Tracker and log</a>
+ <a href="#method" data-v="method" data-t="navMethod">Method and sources</a>
+</div></nav>
+
+<section class="tkr" id="tickerSec" data-view="pred" aria-label="News highlights">
+ <div class="tkw"><span class="tkl" data-t="tickerL">News</span><div class="tkv" id="tkv"><div class="tkt" id="tkt"></div></div><button type="button" id="tkPause" data-t="tkPause" aria-pressed="false">Pause</button><button type="button" id="tkAll" data-t="tickerAll" aria-expanded="false">All</button></div>
+ <div id="tkList" hidden></div>
+</section>
+
+<section class="band" id="results" data-view="actual" style="padding-bottom:12px"><div class="wrap">
+ <div class="seg" role="group" aria-label="Election" id="elseg"></div>
+</div></section>
+
+<section class="split" id="splitSec">
+ <div class="band act" data-view="actual"><div class="wrap">
+  <span class="tag" data-t="actualTag">ACTUAL · ECI result</span>
+  <h2 id="actTitle"></h2>
+  <div class="big" id="actBig"></div>
+  <p id="actMaj"></p>
+  <p class="note" id="actNow"></p>
+  <div class="stack-bar" id="actBar" role="img"></div>
+  <div class="legend" id="actLegend"></div>
+  <div id="actAlliance"></div>
+  <p class="note" id="actSource"></p>
+ </div></div>
+ <div class="band pre" data-view="pred"><div class="wrap">
+  <span class="tag" data-t="predTag">PREDICTION · scenario from news scores</span>
+  <h2 id="preTitle"></h2>
+  <div class="warn" data-t="predWarn">This starts from the last actual ECI result. The score comes automatically from the daily news and YouTube scores of the key seats, and at 50 you see that result unchanged. Seats then shift by simple arithmetic. It is a way to explore scenarios, not a forecast, and the weights have not been tested.</div>
+  <div class="res" id="preRes"></div>
+  <div class="mt owneronly" id="preMeter"></div>
+  <p id="preMaj"></p>
+  <p class="note viewonly" id="pubNote"></p>
+  <p class="note owneronly" data-t="ownerNote">Only you can see the calculations, the news scores and your own notes. Anyone you share this page with sees the predicted totals, seat positions, candidates and news ticker. Their view updates each time you open the page.</p>
+  <details class="card calc owneronly"><summary data-t="calcH">Show the calculation</summary>
+  <p id="preBase"></p>
+  <div id="sliders"></div>
+  <div id="wEdit"></div>
+  <p><b data-t="scoreLbl">Combined score</b>: <b id="score"></b>/100 <small id="scoreSrc"></small> · <span class="note" data-t="scoreHow">shift = (score − 50) × seats per point</span></p>
+  <div class="row"><div><label for="ovr" data-t="ovrL">Your own score for this election (optional, 0 to 100)</label><input id="ovr" type="number" min="0" max="100" step="1" style="width:7em"></div><div><label for="spp" data-t="sppL">Seats per point (you can change it)</label><input id="spp" type="number" min="0" max="5" step="0.1" style="width:7em"></div></div>
+  <button type="button" id="resetSl" data-t="resetSl">Use the automatic score</button>
+  <h3 style="margin-top:18px" data-t="rangesH">Your seat ranges (optional)</h3>
+  <div class="scroll"><table id="ranges"></table></div>
+  </details>
+ </div></div>
+</section>
+
+<section class="band" id="trendSec" data-view="pred"><div class="wrap">
+ <span class="tag" style="background:var(--pred);color:#fff" data-t="predTag2">PREDICTION</span>
+ <h2 data-t="grH">How the prediction has moved</h2>
+ <div class="seg" role="group" aria-label="Graph period" id="grSeg"></div>
+ <p class="note" id="grNote"></p>
+ <figure class="card"><figcaption id="grCap1"></figcaption><div id="grSeats"></div><div class="legend" id="grLeg1"></div></figure>
+ <figure class="card owneronly"><figcaption data-t="grCap2">Combined news score for the election (0 to 100). Only you see this.</figcaption><div id="grScore"></div></figure>
+ <p class="note" data-t="grSeatTip">For one seat's graph, pick it under "Look up a constituency".</p>
+</div></section>
+
+<section class="band" id="seats" data-view="actual"><div class="wrap">
+ <span class="tag" style="background:var(--actd);color:#fff" data-t="actualTag2">ACTUAL</span>
+ <h2 data-t="seatsH">Every seat, from ECI results</h2>
+ <p class="note" data-t="seatsNote">Tap a seat to open it on its prediction page.</p>
+ <div class="row">
+  <div><label for="q" data-t="search">Search seat, winner or area</label><input id="q" type="search"></div>
+  <div><label for="fp" data-t="party">Winning party</label><select id="fp"></select></div>
+  <div><label for="fr" data-t="filterSt">Reserved / state</label><select id="fr"></select></div>
+ </div>
+ <div class="scroll" style="margin-top:10px"><table class="stack" id="seatTbl"></table></div>
+ <div class="pg"><span id="pginfo" class="note"></span><button type="button" id="prev" data-t="prev">Previous</button><button type="button" id="next" data-t="next">Next</button></div>
+</div></section>
+
+<section class="band" id="seatpick" data-view="pred"><div class="wrap">
+ <span class="tag" style="background:var(--pred);color:#fff" data-t="predTag2">PREDICTION</span>
+ <h2 data-t="pickH">Look up a constituency</h2>
+ <div class="row"><div id="pkAreaW"><label for="pkArea" id="pkAreaL"></label><select id="pkArea"></select></div><div><label for="pkSeat" data-t="pickSeat">Constituency</label><select id="pkSeat"></select></div></div>
+ <div id="pkOut" style="margin-top:12px"></div>
+</div></section>
+
+<section class="band pre" id="keyseats" data-view="pred"><div class="wrap">
+ <span class="tag" data-t="predTag2">PREDICTION</span>
+ <h2 data-t="keyH">Key seats: the closest contests</h2>
+ <p class="note" data-t="keyNote">Picked from the ECI data: the seats with the smallest winning margin in votes. Tap a seat to see its candidates and news.</p>
+ <div class="row" id="kstWrap" hidden><div><label for="kst" data-t="stateL">State</label><select id="kst"></select></div></div>
+ <div class="scroll"><table class="stack" id="keyTbl"></table></div>
+ <div class="info" id="bypollNote"></div>
+ <details class="card calc owneronly"><summary data-t="calcNews">Show the news and YouTube scores behind this</summary>
+ <h3 style="margin-top:12px" data-t="sugNewsH">Automatic scores</h3>
+ <div class="warn" data-t="sugNewsWarn">Automatic, from news and YouTube; not verified. Each morning Claude reads news reports and YouTube videos about each key seat and scores them. These scores feed the scenario directly. You can set your own score for any seat, and clear it to go back to automatic.</div>
+ <details class="card" style="margin:10px 0"><summary data-t="rubricH">How a score is given (rubric)</summary><div id="rubric"></div></details>
+ <div id="sugNews"></div>
+ </details>
+</div></section>
+
+<section class="band owneronly" id="sheet" data-view="pred"><div class="wrap">
+ <span class="tag" style="background:var(--pred);color:#fff" data-t="predTag2">PREDICTION</span>
+ <h2 data-t="sheetH">Perception sheet</h2>
+ <details class="card calc owneronly"><summary data-t="calcSheet">Show the sheet with the numbers</summary>
+ <p data-t="sheetNote">The key seats, plus any seat you have added notes to. Score = national news 40% + local news 60%, or your own score where you set one.</p>
+ <div class="row"><button type="button" id="copyCsv" data-t="copyCsv">Copy sheet as CSV</button><span class="save" id="copyMsg"></span></div>
+ <div class="scroll" style="margin-top:10px"><table class="stack" id="sheetTbl"></table></div>
+ </details>
+</div></section>
+
+<section class="band act" id="tracker" data-view="tracker"><div class="wrap">
+ <h2 data-t="trackerH">Tracker and update log</h2>
+ <div class="grid3" id="trkFields"></div>
+ <h3 style="margin-top:20px" data-t="byH">By-elections and vacancies since the general election</h3>
+ <p class="note" data-t="byNote">Checked up to 12 Dec 2026. The source column says where each row comes from. Party switches by sitting members without a by-election are not tracked.</p>
+ <div class="scroll"><table class="stack" id="byTbl"></table></div>
+ <h3 style="margin-top:20px" data-t="lsCountsH">Lok Sabha 2024 party counts (from ECI)</h3>
+ <div class="legend" id="lsCounts"></div>
+ <h3 style="margin-top:20px" class="owneronly" data-t="logH">Update log</h3>
+ <div class="scroll owneronly"><table class="stack" id="logTbl"></table></div>
+ <div class="card owneronly" style="margin-top:10px">
+  <div class="row">
+   <div><label for="lgDate" data-t="date">Date</label><input id="lgDate" type="text" placeholder="2027-01-15"></div>
+   <div><label for="lgWhat" data-t="event">Event</label><input id="lgWhat"></div>
+   <div><label for="lgSeat" data-t="seat">Seat(s)</label><input id="lgSeat"></div>
+   <div><label for="lgFrom" data-t="from">Before</label><input id="lgFrom"></div>
+   <div><label for="lgTo" data-t="to">After</label><input id="lgTo"></div>
+   <div><label for="lgSrc" data-t="source">Source</label><input id="lgSrc"></div>
+   <button type="button" id="lgAdd" data-t="add">Add</button>
+  </div>
+ </div>
+</div></section>
+
+<section class="band owneronly" id="cadence" data-view="tracker"><div class="wrap">
+ <h2 data-t="cadH">Update cadence</h2>
+ <div class="grid2">
+  <div class="card"><h3 data-t="cadRuleH">The rule</h3><ul id="cadRules"></ul></div>
+  <div class="card"><h3 data-t="weeklyH">Weekly score log</h3>
+   <div class="row">
+    <div><label for="wkDate" data-t="week">Week of</label><input id="wkDate" type="date"></div>
+    <div><label for="wkSeat" data-t="seat">Seat(s)</label><input id="wkSeat"></div>
+    <div><label for="wkNote" data-t="whatChanged">What changed</label><input id="wkNote"></div>
+    <button type="button" id="wkAdd" data-t="add">Add</button>
+   </div>
+   <div class="scroll" style="margin-top:8px"><table class="stack" id="wkTbl"></table></div>
+  </div>
+ </div>
+ <h3 style="margin-top:22px" data-t="monthlyH">Monthly calendar, Dec 2026 to May 2029</h3>
+ <p class="note" data-t="monthlyNote">Add a note and, if you like, an average score (0–100) per election. Scores you enter draw the trend chart.</p>
+ <svg id="trend" width="100%" height="220" role="img" aria-label="Trend of monthly scores"></svg>
+ <div class="legend" id="trendLegend"></div>
+ <div class="scroll"><table class="stack" id="monTbl"></table></div>
+</div></section>
+
+<section class="band pre" id="delim" data-view="tracker"><div class="wrap">
+ <h2 data-t="delimH">Delimitation watch</h2>
+ <p data-t="delimNote">Parliament has passed the delimitation law. New seat numbers are not final until the states ratify it, the President assents and the Delimitation Commission issues final orders.</p>
+ <div class="info" id="delimFacts"></div>
+ <div class="grid2 owneronly">
+  <div class="card"><h3 data-t="delimCmpH">Seats now and after</h3><div class="scroll"><table id="delimTbl"></table></div></div>
+  <div class="card"><h3 data-t="delimChkH">Checklist</h3><div id="delimChk"></div></div>
+ </div>
+ <div class="card owneronly" style="margin-top:16px"><h3 data-t="mapH">Old seat to new seat mappings</h3>
+  <div class="row">
+   <div><label for="mpOld" data-t="oldSeat">Old seat</label><input id="mpOld"></div>
+   <div><label for="mpNew" data-t="newSeat">New seat</label><input id="mpNew"></div>
+   <div><label for="mpNote" data-t="noteL">Note / source</label><input id="mpNote"></div>
+   <button type="button" id="mpAdd" data-t="add">Add</button>
+  </div>
+  <div class="scroll" style="margin-top:8px"><table class="stack" id="mpTbl"></table></div>
+ </div>
+</div></section>
+
+<section class="band owneronly" id="suggest" data-view="tracker"><div class="wrap">
+ <h2 data-t="sugH">Candidate suggestions</h2>
+ <p class="note" data-t="sugNote">Saved with the label USER-SUGGESTED. They are not verified.</p>
+ <div class="row">
+  <div><label for="sgEl" data-t="election">Election</label><select id="sgEl"></select></div>
+  <div><label for="sgSeat" data-t="seat">Seat(s)</label><input id="sgSeat"></div>
+  <div><label for="sgName" data-t="cand">Candidate</label><input id="sgName"></div>
+  <div><label for="sgParty" data-t="party">Party</label><input id="sgParty"></div>
+  <div><label for="sgNote" data-t="noteL">Note / source</label><input id="sgNote"></div>
+  <button type="button" id="sgAdd" data-t="add">Add</button>
+ </div>
+ <div class="scroll" style="margin-top:8px"><table class="stack" id="sgTbl"></table></div>
+</div></section>
+
+<section class="band act" id="method" data-view="method"><div class="wrap">
+ <h2 data-t="methodH">Method and sources</h2>
+ <div class="grid2">
+  <div>
+   <h3 data-t="srcH">Where the actual results come from</h3>
+   <ul id="srcList"></ul>
+  </div>
+  <div>
+   <h3 data-t="caveatH">What the estimate is and is not</h3>
+   <ul id="caveats"></ul>
+   <div class="warn" data-t="rpAct">Before you share predictions near polling: Section 126 of the Representation of the People Act, 1951 bars election matter in the 48 hours before polls close, and Section 126A bars publishing exit poll results during the period ECI notifies. Check ECI's notice for each election.</div>
+  </div>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+ <p data-t="foot">Rebuilt from the original JanAadhar app, which was made with Meta AI. Its unsourced estimates were removed. Your entries are saved on this page when you are signed in; otherwise only in this browser.</p>
+</div></footer>
+
+<dialog id="dlg"><form method="dialog" class="in" id="dlgForm">
+ <span class="tag" style="background:var(--pred);color:#fff" data-t="predTag2">PREDICTION</span>
+ <h2 id="dlgTitle"></h2>
+ <p class="note" id="dlgActual"></p>
+ <div id="dlgSug"></div>
+ <div id="dlgSl"></div>
+ <p><span data-t="total">Total</span>: <span class="total" id="dlgTotal">0</span> <span id="dlgBand" class="note"></span></p>
+ <div class="row">
+  <div><label for="dHolder" data-t="holder">Sitting member now (if changed)</label><input id="dHolder"></div>
+  <div><label for="dLean" data-t="lean">Lean for next election</label><input id="dLean"></div>
+  <div><label for="dConf" data-t="conf">Confidence</label><select id="dConf"></select></div>
+ </div>
+ <label for="dReason" data-t="reason">One-line reason</label><textarea id="dReason"></textarea>
+ <div class="row" style="margin-top:12px"><button type="button" id="dSave" class="on" data-t="save">Save</button><button type="button" id="dClear" data-t="clear">Clear my notes and score</button><button value="close" data-t="close">Close</button></div>
+</form></dialog>
+
+<script>
+{
+const T={
+en:{},
+hi:{title:"जनआधार 2024–2029 ट्रैकर",subtitle:"आधिकारिक नतीजे अनुमान से अलग रखे गए हैं। नीला = जो हुआ। लाल = अनुमान।",saveLoading:"सहेजी गई एंट्री लोड हो रही हैं…",
+navResults:"नतीजे और अनुमान",navSeats:"सीट तालिका",navKey:"मुख्य सीटें",navSheet:"धारणा शीट",navTracker:"ट्रैकर और लॉग",navCadence:"अपडेट नियम",navDelim:"परिसीमन",navSuggest:"सुझाव",navMethod:"तरीका और स्रोत",
+actualTag:"वास्तविक · ECI परिणाम",predTag:"अनुमान · खबरों के स्कोर से परिदृश्य",ownerNote:"हिसाब, न्यूज़ स्कोर और आपके अपने नोट सिर्फ़ आपको दिखते हैं। जिन्हें आप यह पेज भेजेंगे, उन्हें अनुमानित कुल सीटें, सीटों की स्थिति, उम्मीदवार और न्यूज़ टिकर दिखेंगे। हर बार जब आप पेज खोलेंगे, उनका दृश्य अपडेट होगा।",grH:"अनुमान में बदलाव",grCap2:"चुनाव का संयुक्त न्यूज़ स्कोर (0 से 100)। यह सिर्फ़ आपको दिखता है।",grSeatTip:"किसी एक सीट का ग्राफ़ देखने के लिए उसे \"निर्वाचन क्षेत्र खोजें\" में चुनें।",tickerL:"खबरें",tickerAll:"सभी",tkPause:"रोकें",calcH:"गणना दिखाएँ",calcNews:"इसके पीछे के न्यूज़ और YouTube स्कोर दिखाएँ",calcSheet:"अंकों वाली शीट दिखाएँ",ovrL:"इस चुनाव के लिए आपका अपना स्कोर (वैकल्पिक, 0 से 100)",predWarn:"यह आखिरी वास्तविक ECI नतीजे से शुरू होता है। स्कोर मुख्य सीटों के रोज़ के न्यूज़ और YouTube स्कोर से अपने-आप बनता है, और 50 पर वही नतीजा बिना बदलाव दिखता है। फिर सीटें सीधे गणित से खिसकती हैं। यह परिदृश्य देखने का तरीका है, पूर्वानुमान नहीं, और भार जाँचे नहीं गए हैं।",sppL:"प्रति अंक सीटें (बदल सकते हैं)",
+scoreLbl:"कुल स्कोर",scoreHow:"बदलाव = (स्कोर − 50) × प्रति अंक सीटें",resetSl:"अपने-आप वाला स्कोर इस्तेमाल करें",rangesH:"आपकी सीट सीमा (वैकल्पिक)",
+actualTag2:"वास्तविक",seatsH:"हर सीट, ECI नतीजों से",seatsNote:"किसी सीट पर टैप करें, वह अपने अनुमान पेज पर खुलेगी।",navActual:"वास्तविक नतीजे",navUP:"UP 2027",navPB:"पंजाब 2027",navLS:"भारत 2029",pickH:"किसी निर्वाचन क्षेत्र को देखें",pickSeat:"निर्वाचन क्षेत्र",search:"सीट, विजेता या क्षेत्र खोजें",party:"दल",filterSt:"आरक्षित / राज्य",prev:"पिछला",next:"अगला",
+predTag2:"अनुमान",keyH:"मुख्य सीटें: सबसे करीबी मुकाबले",sugNewsH:"अपने-आप बने स्कोर",sugNewsWarn:"अपने-आप, खबरों और YouTube से; जाँचा नहीं गया। हर सुबह Claude हर मुख्य सीट की खबरें और YouTube वीडियो देखकर स्कोर देता है। ये स्कोर सीधे परिदृश्य में जाते हैं। आप किसी भी सीट के लिए अपना स्कोर दे सकते हैं, और उसे हटाकर फिर अपने-आप वाले स्कोर पर लौट सकते हैं।",rubricH:"स्कोर कैसे दिया जाता है (नियम)",keyNote:"ECI आंकड़ों से चुनी गईं: जिन सीटों पर जीत का अंतर वोटों में सबसे कम था। उम्मीदवार और खबरें देखने के लिए सीट पर टैप करें।",stateL:"राज्य",
+sheetH:"धारणा शीट",sheetNote:"मुख्य सीटें, और वे सीटें जिन पर आपने नोट जोड़े हैं। स्कोर = राष्ट्रीय खबरें 40% + स्थानीय खबरें 60%, या जहाँ आपने दिया वहाँ आपका अपना स्कोर।",copyCsv:"शीट CSV के रूप में कॉपी करें",
+trackerH:"ट्रैकर और अपडेट लॉग",byH:"आम चुनाव के बाद उपचुनाव और खाली सीटें",byNote:"12 दिसंबर 2026 तक जाँचा गया। स्रोत कॉलम बताता है कि हर पंक्ति कहाँ से है। बिना उपचुनाव के मौजूदा सदस्यों का दल बदलना इसमें शामिल नहीं है।",lsCountsH:"लोकसभा 2024 दलवार सीटें (ECI से)",logH:"अपडेट लॉग",date:"तारीख",event:"घटना",seat:"सीट",from:"पहले",to:"बाद में",source:"स्रोत",add:"जोड़ें",
+cadH:"अपडेट नियम",cadRuleH:"नियम",weeklyH:"साप्ताहिक स्कोर लॉग",week:"सप्ताह",whatChanged:"क्या बदला",monthlyH:"मासिक कैलेंडर, दिसंबर 2026 से मई 2029",monthlyNote:"हर महीने टिप्पणी और चाहें तो हर चुनाव का औसत स्कोर (0–100) लिखें। स्कोर से ट्रेंड चार्ट बनता है।",
+delimH:"परिसीमन पर नज़र",delimNote:"संसद ने परिसीमन कानून पास कर दिया है। राज्यों के अनुमोदन, राष्ट्रपति की मंज़ूरी और परिसीमन आयोग के अंतिम आदेश तक नई सीट संख्या तय नहीं है।",
+delimCmpH:"अभी और बाद की सीटें",delimChkH:"चेकलिस्ट",mapH:"पुरानी सीट से नई सीट",oldSeat:"पुरानी सीट",newSeat:"नई सीट",noteL:"टिप्पणी / स्रोत",
+sugH:"उम्मीदवार सुझाव",sugNote:"USER-SUGGESTED लेबल के साथ सहेजे जाते हैं। ये जाँचे हुए नहीं हैं।",election:"चुनाव",cand:"उम्मीदवार",
+methodH:"तरीका और स्रोत",srcH:"वास्तविक नतीजे कहाँ से",caveatH:"अनुमान क्या है और क्या नहीं",
+rpAct:"मतदान के पास अनुमान साझा करने से पहले: जनप्रतिनिधित्व अधिनियम, 1951 की धारा 126 मतदान समाप्ति से पहले के 48 घंटों में चुनावी सामग्री पर रोक लगाती है, और धारा 126A ECI द्वारा अधिसूचित अवधि में एग्ज़िट पोल नतीजे छापने पर रोक लगाती है। हर चुनाव के लिए ECI की सूचना देखें।",
+foot:"मूल जनआधार ऐप (Meta AI से बना) से दोबारा बनाया गया। उसके बिना स्रोत वाले अनुमान हटा दिए गए। साइन-इन होने पर आपकी एंट्री इस पेज पर सहेजी जाती हैं, नहीं तो केवल इस ब्राउज़र में।",
+total:"कुल",holder:"मौजूदा सदस्य (अगर बदला है)",lean:"अगले चुनाव का झुकाव",conf:"भरोसा",reason:"एक पंक्ति में कारण",save:"सहेजें",clear:"मेरे नोट और स्कोर हटाएँ",close:"बंद करें"}
+};
+const D={
+en:{won:"won",seats:"seats",majority:"Majority",ahead:"ahead of majority",behind:"short of majority",largest:"Largest party",
+ inc:"Incumbent side",opp:"Main opposition",rest:"Others",no:"No.",cons:"Constituency",area:"District",state:"State",winner:"Winner",runner:"Runner-up",margin:"Margin",res:"Reserved",
+ all:"All",allStates:"All states (20 closest)",page:"Page",of:"of",showing:"seats",total:"Total",band:"Band",updated:"Updated",remove:"Remove",none:"Nothing entered yet.",
+ news:"News",ground:"Ground",social:"Social",past:"Past result",local:"Local factors",
+ lastUpdated:"Your last review date",nextNote:"Next step you are watching for",
+ chg:{UP:"UP seats that changed party since 2022",PB:"Punjab seats that changed party since 2022",LS:"Lok Sabha seats that changed party since 2024"},
+ vacN:"vacant",byHeld:"by-elections held",
+ trkNote:"The counts come from the by-election table below. The two boxes are yours to fill in.",
+ lo:"Low",hi:"High",partyH:"Party",
+ notAnn:"Date not announced",stTerm:"ECI has not announced the poll. The assembly's five-year term runs into 2027.",
+ lsTerm:"to the end of the term on 23 Jun 2029 (five years from the first sitting on 24 Jun 2024). The poll date is not announced.",
+ termDone:"of the Lok Sabha term gone",days:"days",
+ nda:"NDA",india:"INDIA bloc",othersA:"Others",alliNote:"ECI does not report alliances. Grouping as commonly reported in June 2024; totals add up from the ECI party results above.",
+ nowLine:"Standing now, after by-elections up to 12 Dec 2026",nowLink:"see the by-election table",
+ baseLine:"Baseline, the {y} ECI result",illus:"illustrative",
+ rangeL:"range",scoreS:"score",outletsL:"Outlets (middle value used)",pubScen:"Public prediction (automatic scores only, 0.5 seats per point)",ownScen:"Your own scenario (with your scores and settings, only you see this)",
+ mtOwn:"Only you see this.",mtTo:"towards {p}",mtMid:"50 = last result",grD:"Daily",grW:"Weekly",grM:"Monthly",grCap1:"Predicted seats over time",grInc:"Ruling side",grOpp:"Main opposition",grMaj:"Majority",grNone:"No points saved yet. The graph starts from the next update.",grOne:"Only one point so far. The line grows with each update.",grSeatH:"How this seat has moved",grNoteOwn:"A point is saved each day the prediction changes (when you open the page or the morning run updates the scores). Points before today are rebuilt from the score history.",grNoteVis:"A point is saved each day the prediction is updated. News and YouTube are checked each morning.",
+ ownerNote:"Only you can see the calculations, the news scores and your own notes. Anyone you share this page with sees the predicted totals, seat positions, candidates and news ticker. Their view updates each time you open the page.",pubNote:"Prediction as of {d}. The workings behind it are private.",pubNone:"The prediction has not been published yet.",pubLoading:"Loading the prediction…",
+ bandS:["Strong","Medium-strong","Medium","Weak-medium","Very weak"],confs:["Strong","Medium","Weak"],
+ nowCol:"Now, if changed",posL:"Ruling side's position",calcH:"Show the calculation",tickerNone:"No news highlights yet. They arrive after the news run.",tkSeatH:"In the news",tkK:{election:"Election",candidate:"Candidate",cm:"Chief Minister",lop:"Leader of Opposition",pm:"PM visit",lopNational:"LoP Lok Sabha visit"},candH:"Candidates for the next election",candAuto:"From news; not verified. The sitting member counts as the candidate until a source says otherwise.",stInc:"Sitting member, assumed until confirmed",stProb:"Probable, from news",stAnn:"Announced by the party",candChecked:"Last checked",candVac:"Seat vacant. No candidate reported yet.",candCol:"Candidates",pickAll:"All",pickNone:"Choose a constituency to see its result, news score and your notes.",pickEdit:"Set your own score or notes",pickLink:"Link to this seat",lastRes:"Last result",copiedLink:"Link copied",nat:"National news",loc:"Local news",insta:"Instagram",fb:"Facebook",xsoc:"X (Twitter)",noData:"no data yet",autoLbl:"Automatic, from news and YouTube; not verified",autoScore:"Automatic score",srcAuto:"automatic",srcYou:"your score",scoreCol:"Score",earlier:"Earlier weeks",yourOvr:"Your own score, used instead",noDataSeat:"No automatic score for this seat yet. The daily run covers the 20 closest seats in each election.",ovrSeat:"Your own score for this seat (optional, 0 to 100)",ovrSeatNote:"Leave it empty to use the automatic score.",elecHow:"Average of the 20 key seats. {h} of {n} have a score; the rest count as 50.",sugCol:"News suggestion",sugLbl:"Suggested by Claude from news, not verified",accept:"Accept",dismiss:"Dismiss",sugNone:"No automatic scores yet for this election. They arrive after the daily run.",sugOff:"News scores show here when this page can reach its saved data. Sign in to see them.",sugWeek:"Week of",sugNews:"Suggested News score",sugErr:"That did not save. Try again.",sugSrc:"Sources",
+ yt:"YouTube",ytLbl:"automatic, from YouTube; not verified",ytVids:"Videos used",ytViews:"views",ytCm:"top comments read",stG:"good for the ruling side",stN:"neutral",stB:"bad for the ruling side",wH:"Weights",wNote:"Whole numbers that add up to 100. Saving changes the page now and the daily run from its next morning. Instagram, Facebook and X stay at 0%, because reading them costs money.",wSave:"Save weights",wReset:"Back to 32, 48, 20",wErr:"The weights must be whole numbers from 0 to 100 that add up to 100.",wSum:"Total",
+ rubric:["Each key seat is scored from a fixed list of outlets chosen to mix ownership and editorial lines, national and local, in English, Hindi and Punjabi. Each outlet's reports from the past seven days are scored on their own, and the seat's national and local scores are the middle value across outlets, so one slanted outlet cannot move a seat alone. A score from a single outlet is pulled halfway toward 50. Scores look at the ruling side: BJP in UP, AAP in Punjab and the NDA in the Lok Sabha. 50 means no change from the last result.", "Only reported facts count, such as candidate announcements, defections, alliances and local results. Editorials, opinion pieces, commentary and party press releases do not.", "0 to 20: facts clearly bad for the ruling side in this seat, such as its local leader defecting.", "21 to 40: facts mostly bad for the ruling side.", "41 to 59: mixed, or too little to tell. If no outlet reported on the seat, the score is left empty.", "60 to 79: facts mostly good for the ruling side.", "80 to 100: facts clearly good for the ruling side, such as an opposition leader joining it.", "YouTube, each morning: one search per key seat in Hindi, Punjabi or the local language, for videos from the past month. Only videos that name the seat and are about its politics count, up to 10, most viewed first. Recaps of old results and videos from parties' and politicians' own channels are left out.", "Each YouTube video is marked good (+1), neutral (0) or bad (−1) for the ruling side, from its title and description. Views count on a log scale, and videos older than a week count half. The video score is 50 plus 50 × the weighted average mark.", "Top comments on one video are marked the same way, weighted by likes. They count for 30% of the YouTube score, but only when at least 5 comments take a side. With fewer than 3 videos the seat's YouTube part is left empty, and with fewer than 8 it is pulled toward 50.", "The seat's score is national news {nat}%, local news {loc}% and YouTube {yt}%. If a part is empty, the others are used and scaled up to 100%. If all are empty, the seat counts as 50. The lowest and highest scores within each part give the seat's range, and the election's seat range comes from those.", "The public prediction uses only these automatic scores, at 0.5 seats per point. The owner's own scores and settings are not used in it, except the three weights above. Instagram, Facebook and X stay at 0%: their users are not a fair sample of voters, and paid campaigns and bot accounts are common."],yourScore:"Your score",vacant:"Vacant",
+ keyHow:"How these are picked: sorted by winning margin in votes, smallest first. A small margin in votes means a small swing could flip the seat, but big Lok Sabha seats have more voters, so compare with care. This list says nothing about who will win next.",
+ byCols:["Election","Month","Seat","Before","Result","Changed?","Source"],yes:"Yes",no2:"No",
+ srcN:{m:"myneta.info (ADR), built from ECI affidavits",e:"ECI results page, Oct 2026",w:"Wikipedia, not checked against ECI",n:"News: TOI 10 Jan 2026, Lokmat 3 Apr 2026"},
+ vacNote:"Vacant. No by-election result found by 12 Dec 2026. Some social media posts say no by-election will be held, which fits the rule that none is needed when less than a year of the term is left. Not confirmed.",
+ lsVacNote:"Vacant (Wikipedia). Not confirmed with ECI.",
+ savedDb:"Your entries save to this page and follow you across devices.",savedLocal:"Saving is not available here, so entries stay in this browser only.",saved:"Saved",copied:"Copied.",copyFail:"Copy was blocked. Select the table and copy it.",
+ rules:["Daily news does not change the lean.","Weekly: update scores.","Monthly: review the lean.","Change a lean only when the score moves 10 points or more."],
+ delimRows:[["Lok Sabha seats",543,"about 815 (543 × 1.5); cap 850"],["UP Lok Sabha seats",80,"120 (BBC also reports 120)"],["Punjab Lok Sabha seats",13,"19.5, rounding not stated"],["UP Assembly seats",403,"604.5, rounding not stated"],["Punjab Assembly seats",117,"175.5, rounding not stated"]],
+ nowH:"Now",ruleH:"50% rule, arithmetic only",afterH:"After (enter from final orders)",
+ checks:["Ratified by at least 14 state legislatures","President's assent","Delimitation Commission formed","Draft proposals published","Objections and public hearings","Final orders notified","New voter lists","Next election on new boundaries?"],
+ facts:[["Passed by Parliament: the Delimitation (Second) Bill, 2026 passed the Lok Sabha on 1 Dec 2026 and the Rajya Sabha on 3 Dec 2026. It was introduced on 30 Nov 2026 with the Constitution (132nd Amendment) Bill and the Union Territories Laws (Amendment) Second Bill.","https://prsindia.org/billtrack/the-delimitation-second-bill-2026","PRS"],
+  ["What it provides, as PRS summarises it: up to 850 Lok Sabha seats (815 from states, 35 from UTs). The first delimitation raises each state's Lok Sabha seats and every assembly's seats by 50%. The cap on assembly size goes from 500 to 650. State shares are frozen until 2051. It uses the latest published Census (2011). Women's reservation starts after the first delimitation. A Supreme Court judge, sitting or retired, chairs the Commission.","https://prsindia.org/billtrack/the-delimitation-second-bill-2026","PRS"],
+  ["Earlier attempt: the Constitution (131st Amendment) Bill from April 2026 was defeated in the Lok Sabha, and the other two April bills were withdrawn on 30 Nov 2026.","https://prsindia.org/billtrack/the-delimitation-second-bill-2026","PRS"],
+  ["Still pending, as BBC reported on 3 Dec 2026: the constitutional change needs ratification by at least 14 state legislatures, then the President's assent. BBC gives the Rajya Sabha vote as 177–65 and UP's Lok Sabha seats as going from 80 to 120. Ratification after 3 Dec 2026 has not been checked here.","",""],
+  ["Not confirmed: a news site's Lok Sabha vote count of 363–166 and its total of 816 seats.","",""]],
+ src:[["Lok Sabha 2024: ECI statistical report 33, Constituency-wise detailed results (542 seats). Surat added as BJP, elected unopposed.","https://www.eci.gov.in/eci-backend/public/all_files/GE-2024-statistical-report/33-Constituency-Wise-Detailed-Result.pdf"],
+  ["UP 2022 and Punjab 2022: vidhansabhaindia.com tables, which say they are compiled from ECI's Detailed Results reports. ECI's own download did not open from here, so seat rows were not checked line by line against ECI.","https://vidhansabhaindia.com/assembly/uttar-pradesh/2022/"],
+  ["Party totals checked against ECI's published totals: UP BJP 255, SP 111, Apna Dal (S) 12, RLD 8, SBSP 6, NISHAD 6, INC 2, JD(L) 2, BSP 1. Punjab AAP 92, INC 18, SAD 3, BJP 2, BSP 1, IND 1. Lok Sabha BJP 240, INC 99, SP 37, TMC 29, DMK 22, TDP 16, JD(U) 12. All match.",""],
+  ["UP and Punjab by-elections: myneta.info lists by ADR, which are built from candidates' ECI affidavits. ECI's own result pages for those by-elections are no longer online.","https://myneta.info/"],
+  ["Lok Sabha by-elections: ECI results page for October 2026 (Nagaon). Wayanad, Nanded and the four vacancies are from Wikipedia and are not checked against ECI.","https://results.eci.gov.in/ResultPcByeOct2026/index.htm"],
+  ["UP vacancies at Ghosi, Faridpur and Duddhi: Times of India (10 Jan 2026) and Lokmat (3 Apr 2026).","https://timesofindia.indiatimes.com/city/lucknow/with-3-assembly-seats-vacant-up-set-to-see-electoral-bout-between-bjp-sp/articleshow/126443048.cms"],
+  ["Delimitation: PRS Legislative Research bill page, and BBC News on 3 Dec 2026.","https://prsindia.org/billtrack/the-delimitation-second-bill-2026"]],
+ cav:["The original app was made with Meta AI. Its base numbers, seat ranges, key-seat leans, poll dates and by-election counts had no source, so they have been removed.", "The scenario starts from the last ECI general election result: UP BJP 255 vs SP 111, Punjab AAP 92 vs Congress 18, Lok Sabha NDA 293 vs INDIA 234. That result already carries the past result and incumbency, so they are not scored again. At a score of 50 you see exactly that result.", "The shift is (score − 50) × seats per point. The default of 0.5 seats per point is the figure the original app used; change it if you like. Seats move one for one between the two main sides, and other parties stay as they were.", "The score is national news {nat}%, local news (Hindi and Punjabi channels and papers) {loc}% and YouTube {yt}%. Local news gets more weight because seat-level stories rarely reach national news. These weights are a judgment call and have not been tested against past results. The owner can change them under Show the calculation.", "YouTube scores come from Claude reading video titles, descriptions and a few top comments each morning. They are not verified. People who post and comment on YouTube are not a fair sample of voters, many videos come from small channels that favour one side, and most comments do not name the seat. Treat the YouTube part as a rough sign of online talk, not of votes.", "Instagram, Facebook and X are shown at 0% and are not used. Their posts can be read through paid data services, but that costs money every day, so they are left out for cost reasons. Social media also leans urban and young, which would skew rural seats. They can be added later if there is a budget for it.", "Ground talk, past result and anti-incumbency, and local factors are no longer separate parts. The past result is already in the starting point above.", "News scores come automatically each morning from Claude reading the past seven days of news reports about the 20 key seats in each election. They are not verified. The election score is the average of those seats. You can set your own score for a seat or for the whole election, and clear it to go back to automatic.","Candidate lists come from the same daily news check. Until a source says otherwise, the sitting member (after any by-election) is shown as their party's candidate. Names marked probable come from news reports, not from the party. Each name shows its sources and the date it was last checked.","The news ticker on each prediction page shows short highlights from news reports, written in Claude's own words: the election, candidates, the state's Chief Minister and Leader of Opposition, and visits to the state by the Prime Minister or the Leader of Opposition in the Lok Sabha. Each item links to its source. They are not verified. The numbers behind each estimate are folded under Show the calculation."],
+ elec:{UP:"UP 2022",PB:"Punjab 2022",LS:"Lok Sabha 2024"},next:{UP:"UP 2027 scenario",PB:"Punjab 2027 scenario",LS:"Lok Sabha 2029 scenario"},
+ cdn:{UP:"UP Assembly 2027",PB:"Punjab Assembly 2027",LS:"Lok Sabha 2029"}},
+hi:{won:"जीते",seats:"सीटें",majority:"बहुमत",ahead:"बहुमत से आगे",behind:"बहुमत से कम",largest:"सबसे बड़ा दल",
+ inc:"सत्ता पक्ष",opp:"मुख्य विपक्ष",rest:"अन्य",no:"क्र.",cons:"निर्वाचन क्षेत्र",area:"ज़िला",state:"राज्य",winner:"विजेता",runner:"उपविजेता",margin:"अंतर",res:"आरक्षित",
+ all:"सभी",allStates:"सभी राज्य (20 सबसे करीबी)",page:"पेज",of:"में से",showing:"सीटें",total:"कुल",band:"श्रेणी",updated:"अपडेट",remove:"हटाएँ",none:"अभी कुछ नहीं भरा गया।",
+ news:"न्यूज़",ground:"ज़मीनी",social:"सोशल",past:"पिछला नतीजा",local:"स्थानीय कारक",
+ lastUpdated:"आपकी आखिरी समीक्षा की तारीख",nextNote:"अगला कदम जिसका इंतज़ार है",
+ chg:{UP:"2022 के बाद दल बदली UP सीटें",PB:"2022 के बाद दल बदली पंजाब सीटें",LS:"2024 के बाद दल बदली लोकसभा सीटें"},
+ vacN:"खाली",byHeld:"उपचुनाव हुए",
+ trkNote:"ये गिनतियाँ नीचे की उपचुनाव तालिका से हैं। दोनों खाने आप भरें।",
+ lo:"न्यूनतम",hi:"अधिकतम",partyH:"दल",
+ notAnn:"तारीख घोषित नहीं",stTerm:"ECI ने चुनाव घोषित नहीं किया। विधानसभा का पाँच साल का कार्यकाल 2027 तक है।",
+ lsTerm:"कार्यकाल के अंत तक, 23 जून 2029 (24 जून 2024 की पहली बैठक से पाँच साल)। मतदान की तारीख घोषित नहीं।",
+ termDone:"लोकसभा कार्यकाल बीता",days:"दिन",
+ nda:"NDA",india:"INDIA गठबंधन",othersA:"अन्य",alliNote:"ECI गठबंधन का आंकड़ा नहीं देता। जून 2024 में आम तौर पर बताए गए समूह; जोड़ ऊपर के ECI दलवार नतीजों से है।",
+ nowLine:"अभी की स्थिति, 12 दिसंबर 2026 तक के उपचुनावों के बाद",nowLink:"उपचुनाव तालिका देखें",
+ baseLine:"आधार, {y} का ECI नतीजा",illus:"उदाहरण भर",
+ rangeL:"दायरा",scoreS:"स्कोर",outletsL:"स्रोत (बीच का मान लिया गया)",pubScen:"सार्वजनिक अनुमान (सिर्फ़ अपने-आप बने स्कोर, प्रति अंक 0.5 सीट)",ownScen:"आपका अपना परिदृश्य (आपके स्कोर और सेटिंग के साथ, सिर्फ़ आपको दिखता है)",
+ mtOwn:"यह सिर्फ़ आपको दिखता है।",mtTo:"{p} की ओर",mtMid:"50 = पिछला नतीजा",grD:"रोज़ाना",grW:"साप्ताहिक",grM:"मासिक",grCap1:"समय के साथ अनुमानित सीटें",grInc:"सत्ता पक्ष",grOpp:"मुख्य विपक्ष",grMaj:"बहुमत",grNone:"अभी कोई बिंदु सहेजा नहीं गया। ग्राफ़ अगले अपडेट से शुरू होगा।",grOne:"अभी सिर्फ़ एक बिंदु है। हर अपडेट के साथ रेखा बढ़ेगी।",grSeatH:"इस सीट में बदलाव",grNoteOwn:"जिस दिन अनुमान बदलता है, उस दिन एक बिंदु सहेजा जाता है (जब आप पेज खोलते हैं या सुबह की जाँच स्कोर अपडेट करती है)। आज से पहले के बिंदु स्कोर के इतिहास से बनाए गए हैं।",grNoteVis:"जिस दिन अनुमान अपडेट होता है, उस दिन एक बिंदु सहेजा जाता है। खबरें और YouTube हर सुबह देखे जाते हैं।",
+ ownerNote:"हिसाब, न्यूज़ स्कोर और आपके अपने नोट सिर्फ़ आपको दिखते हैं। जिन्हें आप यह पेज भेजेंगे, उन्हें अनुमानित कुल सीटें, सीटों की स्थिति, उम्मीदवार और न्यूज़ टिकर दिखेंगे। हर बार जब आप पेज खोलेंगे, उनका दृश्य अपडेट होगा।",pubNote:"{d} तक का अनुमान। इसके पीछे का हिसाब निजी है।",pubNone:"अनुमान अभी प्रकाशित नहीं हुआ है।",pubLoading:"अनुमान लोड हो रहा है…",
+ bandS:["मजबूत","मध्यम-मजबूत","मध्यम","कमज़ोर-मध्यम","बहुत कमज़ोर"],confs:["मजबूत","मध्यम","कमज़ोर"],
+ nowCol:"अभी, अगर बदला",posL:"सत्ताधारी पक्ष की स्थिति",calcH:"गणना दिखाएँ",tickerNone:"अभी कोई खबर नहीं। ये खबर-जाँच के बाद आती हैं।",tkSeatH:"खबरों में",tkK:{election:"चुनाव",candidate:"उम्मीदवार",cm:"मुख्यमंत्री",lop:"नेता प्रतिपक्ष",pm:"प्रधानमंत्री दौरा",lopNational:"लोकसभा नेता प्रतिपक्ष दौरा"},candH:"अगले चुनाव के उम्मीदवार",candAuto:"खबरों से; जाँचा नहीं गया। जब तक कोई स्रोत कुछ और न बताए, मौजूदा सदस्य को ही उम्मीदवार माना जाता है।",stInc:"मौजूदा सदस्य, पुष्टि तक मान लिया गया",stProb:"संभावित, खबरों से",stAnn:"दल ने घोषित किया",candChecked:"आखिरी जाँच",candVac:"सीट खाली है। अभी कोई उम्मीदवार नहीं बताया गया।",candCol:"उम्मीदवार",pickAll:"सभी",pickNone:"नतीजा, न्यूज़ स्कोर और अपने नोट देखने के लिए कोई निर्वाचन क्षेत्र चुनें।",pickEdit:"अपना स्कोर या नोट जोड़ें",pickLink:"इस सीट का लिंक",lastRes:"पिछला नतीजा",copiedLink:"लिंक कॉपी हुआ",nat:"राष्ट्रीय खबरें",loc:"स्थानीय खबरें",insta:"Instagram",fb:"Facebook",xsoc:"X (ट्विटर)",noData:"अभी डेटा नहीं",autoLbl:"अपने-आप, खबरों और YouTube से; जाँचा नहीं गया",autoScore:"अपने-आप बना स्कोर",srcAuto:"अपने-आप",srcYou:"आपका स्कोर",scoreCol:"स्कोर",earlier:"पिछले सप्ताह",yourOvr:"आपका अपना स्कोर, इसकी जगह इस्तेमाल",noDataSeat:"इस सीट का अभी कोई अपने-आप बना स्कोर नहीं। रोज़ की जाँच हर चुनाव की 20 सबसे करीबी सीटों को देखती है।",ovrSeat:"इस सीट के लिए आपका अपना स्कोर (वैकल्पिक, 0 से 100)",ovrSeatNote:"खाली छोड़ें तो अपने-आप वाला स्कोर इस्तेमाल होगा।",elecHow:"20 मुख्य सीटों का औसत। {n} में से {h} का स्कोर है; बाकी 50 गिनी जाती हैं।",sugCol:"न्यूज़ सुझाव",sugLbl:"Claude ने खबरों से सुझाया, जाँचा नहीं गया",accept:"स्वीकार करें",dismiss:"हटाएँ",sugNone:"इस चुनाव के लिए अभी कोई अपने-आप बना स्कोर नहीं। ये रोज़ की जाँच के बाद आते हैं।",sugOff:"जब यह पेज अपना सहेजा डेटा पढ़ पाएगा तब न्यूज़ स्कोर यहाँ दिखेंगे। देखने के लिए साइन इन करें।",sugWeek:"सप्ताह",sugNews:"सुझाया गया न्यूज़ स्कोर",sugErr:"सहेजा नहीं गया। फिर कोशिश करें।",sugSrc:"स्रोत",
+ yt:"YouTube",ytLbl:"अपने-आप, YouTube से; जाँचा नहीं गया",ytVids:"इस्तेमाल हुए वीडियो",ytViews:"बार देखा गया",ytCm:"टॉप टिप्पणियाँ पढ़ी गईं",stG:"सत्ताधारी पक्ष के लिए अच्छा",stN:"तटस्थ",stB:"सत्ताधारी पक्ष के लिए बुरा",wH:"भार",wNote:"पूरे अंक जो जोड़कर 100 हों। सहेजने पर पेज अभी बदलता है और रोज़ की जाँच अगली सुबह से। Instagram, Facebook और X 0% पर रहेंगे, क्योंकि इन्हें पढ़ने में पैसे लगते हैं।",wSave:"भार सहेजें",wReset:"वापस 32, 48, 20",wErr:"भार 0 से 100 तक के पूरे अंक हों और जोड़कर 100 हों।",wSum:"कुल",
+ rubric:["हर मुख्य सीट को एक तय सूची के स्रोतों से स्कोर मिलता है, जिसमें अलग-अलग मालिकाना और संपादकीय रुख वाले राष्ट्रीय और स्थानीय, अंग्रेज़ी, हिंदी और पंजाबी स्रोत हैं। हर स्रोत की पिछले सात दिन की रिपोर्टों को अलग से स्कोर किया जाता है, और सीट का राष्ट्रीय और स्थानीय स्कोर सभी स्रोतों का बीच का मान होता है, ताकि कोई एक झुका हुआ स्रोत अकेले सीट को न हिला सके। सिर्फ़ एक स्रोत हो तो उसका स्कोर आधा 50 की ओर खींचा जाता है। स्कोर सत्ताधारी पक्ष के हिसाब से है: UP में BJP, पंजाब में AAP, लोकसभा में NDA। 50 का मतलब पिछले नतीजे से कोई बदलाव नहीं।", "सिर्फ़ रिपोर्ट किए गए तथ्य गिने जाते हैं, जैसे उम्मीदवारों की घोषणा, दल-बदल, गठबंधन और स्थानीय नतीजे। संपादकीय, राय वाले लेख, टिप्पणियाँ और दलों की प्रेस विज्ञप्तियाँ नहीं।", "0 से 20: इस सीट पर सत्ताधारी पक्ष के लिए साफ़ बुरे तथ्य, जैसे उसके स्थानीय नेता का दल छोड़ना।", "21 से 40: तथ्य ज़्यादातर सत्ताधारी पक्ष के लिए बुरे।", "41 से 59: मिले-जुले, या कहने लायक कम। किसी स्रोत ने सीट पर कुछ न लिखा हो तो स्कोर खाली छोड़ा जाता है।", "60 से 79: तथ्य ज़्यादातर सत्ताधारी पक्ष के लिए अच्छे।", "80 से 100: सत्ताधारी पक्ष के लिए साफ़ अच्छे तथ्य, जैसे किसी विपक्षी नेता का उसमें शामिल होना।", "YouTube, हर सुबह: हर मुख्य सीट के लिए हिंदी, पंजाबी या स्थानीय भाषा में एक खोज, पिछले एक महीने के वीडियो के लिए। सिर्फ़ वे वीडियो गिने जाते हैं जिनमें सीट का नाम हो और जो उसकी राजनीति के बारे में हों, ज़्यादा से ज़्यादा 10, सबसे ज़्यादा देखे गए पहले। पुराने नतीजों के दोहराव और दलों या नेताओं के अपने चैनलों के वीडियो छोड़ दिए जाते हैं।", "हर YouTube वीडियो को उसके शीर्षक और विवरण से सत्ताधारी पक्ष के लिए अच्छा (+1), तटस्थ (0) या बुरा (−1) माना जाता है। देखे जाने की गिनती log पैमाने पर गिनी जाती है, और एक सप्ताह से पुराने वीडियो आधे गिने जाते हैं। वीडियो स्कोर = 50 + 50 × भारित औसत।", "एक वीडियो की टॉप टिप्पणियों को भी ऐसे ही आँका जाता है, लाइक के हिसाब से भार देकर। ये YouTube स्कोर का 30% बनती हैं, पर सिर्फ़ तब जब कम से कम 5 टिप्पणियाँ किसी एक तरफ़ हों। 3 से कम वीडियो हों तो सीट का YouTube हिस्सा खाली रहता है, और 8 से कम हों तो स्कोर 50 की ओर खींचा जाता है।", "सीट का स्कोर = राष्ट्रीय खबरें {nat}% + स्थानीय खबरें {loc}% + YouTube {yt}%। कोई हिस्सा खाली हो तो बाकी हिस्से लिए जाते हैं और 100% तक बढ़ाए जाते हैं। सब खाली हों तो सीट 50 गिनी जाती है। हर हिस्से के सबसे कम और सबसे ज़्यादा स्कोर से सीट का दायरा बनता है, और उन्हीं से चुनाव की सीटों का दायरा।", "सार्वजनिक अनुमान सिर्फ़ इन अपने-आप बने स्कोर से, प्रति अंक 0.5 सीट पर बनता है। इसमें पेज के मालिक के अपने स्कोर और सेटिंग शामिल नहीं होते, सिवाय ऊपर के तीन भार के। Instagram, Facebook और X 0% पर हैं: इनके उपयोगकर्ता मतदाताओं का सही नमूना नहीं हैं, और पैसे देकर चलाए गए अभियान और बॉट खाते आम हैं।"],yourScore:"आपका स्कोर",vacant:"खाली",
+ keyHow:"ये कैसे चुनी गईं: जीत के अंतर (वोटों में) के हिसाब से, सबसे कम पहले। कम अंतर का मतलब है कि थोड़ा झुकाव सीट पलट सकता है, पर लोकसभा सीटों में वोटर ज़्यादा होते हैं, इसलिए सावधानी से तुलना करें। यह सूची नहीं बताती कि अगली बार कौन जीतेगा।",
+ byCols:["चुनाव","महीना","सीट","पहले","नतीजा","बदला?","स्रोत"],yes:"हाँ",no2:"नहीं",
+ srcN:{m:"myneta.info (ADR), ECI हलफ़नामों से",e:"ECI परिणाम पेज, अक्टूबर 2026",w:"विकिपीडिया, ECI से नहीं मिलाया",n:"समाचार: TOI 10 जनवरी 2026, लोकमत 3 अप्रैल 2026"},
+ vacNote:"खाली। 12 दिसंबर 2026 तक उपचुनाव का नतीजा नहीं मिला। कुछ सोशल मीडिया पोस्ट कहती हैं कि उपचुनाव नहीं होगा, जो इस नियम से मेल खाता है कि कार्यकाल में एक साल से कम बचा हो तो उपचुनाव ज़रूरी नहीं। पुष्टि नहीं हुई।",
+ lsVacNote:"खाली (विकिपीडिया)। ECI से पुष्टि नहीं।",
+ savedDb:"आपकी एंट्री इस पेज पर सहेजी जाती हैं और हर डिवाइस पर दिखती हैं।",savedLocal:"यहाँ सहेजने की सुविधा नहीं है, इसलिए एंट्री केवल इस ब्राउज़र में रहेंगी।",saved:"सहेजा गया",copied:"कॉपी हो गया।",copyFail:"कॉपी रुक गई। तालिका चुनकर कॉपी करें।",
+ rules:["रोज़ की खबर से झुकाव नहीं बदलता।","हर हफ्ते: स्कोर अपडेट करें।","हर महीने: झुकाव की समीक्षा करें।","झुकाव तभी बदलें जब स्कोर 10 या उससे ज़्यादा अंक बदले।"],
+ delimRows:[["लोकसभा सीटें",543,"लगभग 815 (543 × 1.5); अधिकतम 850"],["UP लोकसभा सीटें",80,"120 (BBC भी 120 बताता है)"],["पंजाब लोकसभा सीटें",13,"19.5, पूर्णांक का नियम नहीं बताया"],["UP विधानसभा सीटें",403,"604.5, पूर्णांक का नियम नहीं बताया"],["पंजाब विधानसभा सीटें",117,"175.5, पूर्णांक का नियम नहीं बताया"]],
+ nowH:"अभी",ruleH:"50% नियम, केवल गणित",afterH:"बाद में (अंतिम आदेश से भरें)",
+ checks:["कम से कम 14 राज्य विधानसभाओं का अनुमोदन","राष्ट्रपति की मंज़ूरी","परिसीमन आयोग बना","मसौदा प्रस्ताव प्रकाशित","आपत्ति और जन सुनवाई","अंतिम आदेश अधिसूचित","नई मतदाता सूची","अगला चुनाव नई सीमाओं पर?"],
+ facts:[["संसद से पास: परिसीमन (दूसरा) विधेयक, 2026 लोकसभा में 1 दिसंबर 2026 और राज्यसभा में 3 दिसंबर 2026 को पास हुआ। यह 30 नवंबर 2026 को संविधान (132वाँ संशोधन) विधेयक और केंद्र शासित प्रदेश कानून (संशोधन) दूसरा विधेयक के साथ पेश हुआ।","https://prsindia.org/billtrack/the-delimitation-second-bill-2026","PRS"],
+  ["PRS के सार के अनुसार प्रावधान: लोकसभा में अधिकतम 850 सीटें (815 राज्यों से, 35 केंद्र शासित प्रदेशों से)। पहले परिसीमन में हर राज्य की लोकसभा सीटें और हर विधानसभा की सीटें 50% बढ़ेंगी। विधानसभा की अधिकतम सीमा 500 से 650। राज्यों का हिस्सा 2051 तक स्थिर। आधार नवीनतम प्रकाशित जनगणना (2011)। महिला आरक्षण पहले परिसीमन के बाद लागू। आयोग के अध्यक्ष सुप्रीम कोर्ट के मौजूदा या पूर्व न्यायाधीश।","https://prsindia.org/billtrack/the-delimitation-second-bill-2026","PRS"],
+  ["पहली कोशिश: अप्रैल 2026 का संविधान (131वाँ संशोधन) विधेयक लोकसभा में गिर गया, और अप्रैल के बाकी दो विधेयक 30 नवंबर 2026 को वापस लिए गए।","https://prsindia.org/billtrack/the-delimitation-second-bill-2026","PRS"],
+  ["अभी बाकी, BBC (3 दिसंबर 2026) के अनुसार: संवैधानिक बदलाव के लिए कम से कम 14 राज्य विधानसभाओं का अनुमोदन, फिर राष्ट्रपति की मंज़ूरी चाहिए। BBC के अनुसार राज्यसभा में वोट 177–65 रहा और UP की लोकसभा सीटें 80 से 120 होंगी। 3 दिसंबर 2026 के बाद अनुमोदन की स्थिति यहाँ नहीं जाँची गई।","",""],
+  ["पुष्टि नहीं: एक समाचार साइट का लोकसभा वोट 363–166 और कुल 816 सीटों का आंकड़ा।","",""]],
+ src:[["लोकसभा 2024: ECI सांख्यिकीय रिपोर्ट 33, निर्वाचन क्षेत्रवार विस्तृत परिणाम (542 सीटें)। सूरत को BJP (निर्विरोध) के रूप में जोड़ा गया।","https://www.eci.gov.in/eci-backend/public/all_files/GE-2024-statistical-report/33-Constituency-Wise-Detailed-Result.pdf"],
+  ["UP 2022 और पंजाब 2022: vidhansabhaindia.com की तालिकाएँ, जो ECI की Detailed Results रिपोर्ट से संकलित बताई गई हैं। ECI का अपना डाउनलोड यहाँ से नहीं खुला, इसलिए हर पंक्ति ECI से मिलाई नहीं गई।","https://vidhansabhaindia.com/assembly/uttar-pradesh/2022/"],
+  ["दलवार जोड़ ECI के प्रकाशित आंकड़ों से मिलाए गए: UP BJP 255, SP 111, अपना दल (S) 12, RLD 8, SBSP 6, NISHAD 6, INC 2, JD(L) 2, BSP 1। पंजाब AAP 92, INC 18, SAD 3, BJP 2, BSP 1, IND 1। लोकसभा BJP 240, INC 99, SP 37, TMC 29, DMK 22, TDP 16, JD(U) 12। सब मेल खाते हैं।",""],
+  ["UP और पंजाब के उपचुनाव: ADR की myneta.info सूचियाँ, जो उम्मीदवारों के ECI हलफ़नामों से बनी हैं। इन उपचुनावों के ECI परिणाम पेज अब ऑनलाइन नहीं हैं।","https://myneta.info/"],
+  ["लोकसभा उपचुनाव: अक्टूबर 2026 का ECI परिणाम पेज (नगांव)। वायनाड, नांदेड़ और चार खाली सीटें विकिपीडिया से हैं, ECI से नहीं मिलाई गईं।","https://results.eci.gov.in/ResultPcByeOct2026/index.htm"],
+  ["UP में घोसी, फरीदपुर और दुद्धी खाली: टाइम्स ऑफ इंडिया (10 जनवरी 2026) और लोकमत (3 अप्रैल 2026)।","https://timesofindia.indiatimes.com/city/lucknow/with-3-assembly-seats-vacant-up-set-to-see-electoral-bout-between-bjp-sp/articleshow/126443048.cms"],
+  ["परिसीमन: PRS Legislative Research का विधेयक पेज, और 3 दिसंबर 2026 की BBC खबर।","https://prsindia.org/billtrack/the-delimitation-second-bill-2026"]],
+ cav:["मूल ऐप Meta AI से बना था। उसके आधार अंक, सीट सीमा, मुख्य सीटों का झुकाव, चुनाव तारीखें और उपचुनाव गिनती का कोई स्रोत नहीं था, इसलिए हटा दिए गए।", "परिदृश्य आखिरी ECI आम चुनाव नतीजे से शुरू होता है: UP BJP 255 बनाम SP 111, पंजाब AAP 92 बनाम कांग्रेस 18, लोकसभा NDA 293 बनाम INDIA 234। पिछला नतीजा और सत्ता-विरोधी रुझान इसी में शामिल हैं, इसलिए इन्हें दोबारा अंक नहीं दिए जाते। स्कोर 50 पर यही नतीजा दिखता है।", "बदलाव = (स्कोर − 50) × प्रति अंक सीटें। 0.5 का डिफ़ॉल्ट मूल ऐप का आंकड़ा है; चाहें तो बदलें। सीटें दो मुख्य पक्षों के बीच एक-एक करके खिसकती हैं, बाकी दल वैसे ही रहते हैं।", "स्कोर = राष्ट्रीय खबरें {nat}%, स्थानीय खबरें (हिंदी और पंजाबी चैनल व अख़बार) {loc}% और YouTube {yt}%। स्थानीय खबरों को ज़्यादा भार इसलिए कि सीट स्तर की खबरें राष्ट्रीय खबरों तक कम पहुँचती हैं। ये भार एक निर्णय हैं और पिछले नतीजों पर जाँचे नहीं गए। पेज का मालिक इन्हें “गणना दिखाएँ” में बदल सकता है।", "YouTube स्कोर Claude हर सुबह वीडियो के शीर्षक, विवरण और कुछ टॉप टिप्पणियाँ पढ़कर देता है। ये जाँचे नहीं गए हैं। YouTube पर वीडियो डालने और टिप्पणी करने वाले मतदाताओं का सही नमूना नहीं हैं, कई वीडियो छोटे चैनलों से आते हैं जो एक तरफ़ झुके होते हैं, और ज़्यादातर टिप्पणियों में सीट का नाम नहीं होता। YouTube हिस्से को ऑनलाइन चर्चा का मोटा संकेत मानें, वोटों का नहीं।", "Instagram, Facebook और X 0% पर हैं और इस्तेमाल नहीं होते। इनकी पोस्ट पैसे वाली डेटा सेवाओं से पढ़ी जा सकती हैं, पर उसमें रोज़ पैसे लगते हैं, इसलिए खर्च की वजह से इन्हें छोड़ा गया है। सोशल मीडिया शहरी और युवा लोगों की ओर झुका है, जिससे ग्रामीण सीटें गलत दिखतीं। बजट होने पर इन्हें बाद में जोड़ा जा सकता है।", "ज़मीनी चर्चा, पिछला नतीजा व सत्ता-विरोधी रुझान, और स्थानीय कारक अब अलग हिस्से नहीं हैं। पिछला नतीजा ऊपर के शुरुआती बिंदु में पहले से है।", "न्यूज़ स्कोर हर सुबह अपने-आप आते हैं: Claude हर चुनाव की 20 मुख्य सीटों की पिछले सात दिनों की समाचार रिपोर्टें पढ़ता है। ये जाँचे नहीं गए हैं। चुनाव का स्कोर इन सीटों का औसत है। आप किसी सीट या पूरे चुनाव के लिए अपना स्कोर दे सकते हैं, और उसे हटाकर फिर अपने-आप वाले स्कोर पर लौट सकते हैं।","उम्मीदवार सूची उसी रोज़ की खबर-जाँच से आती है। जब तक कोई स्रोत कुछ और न बताए, मौजूदा सदस्य (उपचुनाव के बाद वाला) अपने दल का उम्मीदवार दिखाया जाता है। संभावित नाम समाचार रिपोर्टों से हैं, दल से नहीं। हर नाम के साथ उसके स्रोत और आखिरी जाँच की तारीख दिखती है।","हर अनुमान पेज पर खबरों का टिकर समाचार रिपोर्टों की छोटी झलकियाँ Claude के अपने शब्दों में दिखाता है: चुनाव, उम्मीदवार, राज्य के मुख्यमंत्री और नेता प्रतिपक्ष, और प्रधानमंत्री या लोकसभा नेता प्रतिपक्ष के राज्य दौरे। हर खबर अपने स्रोत से जुड़ी है। ये जाँची नहीं गई हैं। हर अनुमान के पीछे के अंक “गणना दिखाएँ” में बंद हैं।"],
+ elec:{UP:"UP 2022",PB:"पंजाब 2022",LS:"लोकसभा 2024"},next:{UP:"UP 2027 परिदृश्य",PB:"पंजाब 2027 परिदृश्य",LS:"लोकसभा 2029 परिदृश्य"},
+ cdn:{UP:"UP विधानसभा 2027",PB:"पंजाब विधानसभा 2027",LS:"लोकसभा 2029"}}
+};
+const PC={BJP:"#EA580C",SP:"#DC2626",INC:"#16A34A",AAP:"#FACC15",SAD:"#1E3A8A",BSP:"#2563EB",TMC:"#0F766E",DMK:"#B91C1C",TDP:"#EAB308","JD(U)":"#15803D",RLD:"#65A30D","AD(S)":"#F59E0B",NISHAD:"#0891B2",SBSP:"#A21CAF","JD(L)":"#7C3AED",IND:"#64748B",YSRCP:"#1D4ED8",JSP:"#DB2777","SS(UBT)":"#C2410C","NCP(SP)":"#0E7490",SHS:"#F97316","LJP(RV)":"#7E22CE",RJD:"#166534","CPI(M)":"#991B1B"};
+const pcol=p=>PC[p]||"#94A3B8";
+const CFG={
+ UP:{total:403,maj:202,inc:"BJP",opp:"SP",yr:"2022",area:"area"},
+ PB:{total:117,maj:59,inc:"AAP",opp:"INC",yr:"2022",area:"area"},
+ LS:{total:543,maj:272,inc:"NDA",opp:"INDIA",yr:"2024",area:"state"}};
+const WDEF={nat:32,loc:48,yt:20};let W={...WDEF};
+function cleanW(o){if(!o||typeof o!=="object")return null;const r={};for(const k of ["nat","loc","yt"]){const v=o[k];if(!Number.isInteger(v)||v<0||v>100)return null;r[k]=v}return r.nat+r.loc+r.yt===100?r:null}
+const fw=x=>String(x).replace("{nat}",W.nat).replace("{loc}",W.loc).replace("{yt}",W.yt);
+/* By-elections and vacancies after the general election: [month, seat no. in seats.json, winner, party or VACANT, source key] */
+const BY={
+UP:[["2022-11",139,"Aman Giri","BJP","m"],["2022-12",37,"Akash Saxena","BJP","m"],["2022-12",15,"Madan Bhaiya","RLD","m"],
+ ["2023-05",34,"Shafeek Ahmed Ansari","AD(S)","m"],["2023-05",395,"Rinki Kol","AD(S)","m"],["2023-09",354,"Sudhakar Singh","SP","m"],
+ ["2024-05",136,"Arvind Kumar Singh","BJP","m"],["2024-05",173,"O.P. Srivastava","BJP","m"],["2024-05",292,"Rakesh Kumar Yadav","SP","m"],["2024-06",403,"Vijay Singh","SP","m"],
+ ["2024-11",56,"Sanjeev Sharma","BJP","m"],["2024-11",110,"Tej Pratap Singh","SP","m"],["2024-11",277,"Dharmraj Nishad","BJP","m"],["2024-11",71,"Surender Diler","BJP","m"],
+ ["2024-11",29,"Ramveer Singh","BJP","m"],["2024-11",397,"Shuchismita Maurya","BJP","m"],["2024-11",16,"Mithlesh Pal","RLD","m"],["2024-11",256,"Deepak Patel","BJP","m"],
+ ["2024-11",213,"Naseem Solanki","SP","m"],["2025-02",273,"Chandrabhanu Paswan","BJP","m"],
+ ["2025-11",354,"","VACANT","n"],["2026-01",122,"","VACANT","n"],["2026-01",403,"","VACANT","n"]],
+PB:[["2024-07",34,"Mohinder Bhagat","AAP","m"],["2024-11",103,"Kuldeep Singh Dhillon (Kala Dhillon)","INC","m"],["2024-11",44,"Dr. Ishank Kumar","AAP","m"],
+ ["2024-11",10,"Gurdeep Singh Randhawa","AAP","m"],["2024-11",84,"Hardeep Singh Dimpy Dhillon","AAP","m"],["2025-06",64,"Sanjeev Arora","AAP","m"],["2025-11",21,"Harmeet Singh Sandhu","AAP","m"]],
+LS:[["2024-09",453,"","VACANT","w"],["2024-11",155,"Priyanka Gandhi","INC","w"],["2024-11",216,"Ravindra Vasantrao Chavan","INC","w"],["2026-02",251,"","VACANT","w"],
+ ["2026-10",36,"Devasish Sharma","BJP","e"],["2026-11",539,"","VACANT","w"],["2026-12",465,"","VACANT","w"]]};
+const DEF={
+ meta:{trk2:{lastUpdated:"",nextNote:""},myRanges:{},spp:{},sliders:{},delim:{checks2:{},after:{}}},
+ log:{log:[["2022-03-10","UP and Punjab assembly results","All seats","","UP: BJP 255. Punjab: AAP 92","ECI"],["2024-06-04","Lok Sabha result","All 543","","BJP 240, NDA 293","ECI report 33"],["2022-11 to 2025-11","UP and Punjab by-elections","See the by-election table","","","myneta.info (ADR)"],["2026-10","Nagaon Lok Sabha by-election","Nagaon","INC","BJP","ECI"],["2026-12-01 and 03","Delimitation (Second) Bill passed Lok Sabha and Rajya Sabha","","","","PRS"]],weekly:[]},
+ monthly:{m:{}},
+ suggest:{rows:[]},
+ sheet_UP:{s:{}},sheet_PB:{s:{}},sheet_LS:{s:{}}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const fmt=n=>n==null?"—":Number(n).toLocaleString("en-IN");
+let lang="en",el="UP",DATA=null,page=0,sortK="no",sortD=1;
+const S=JSON.parse(JSON.stringify(DEF));
+let db=null,dbOK=false;
+const EN={date:"Date",event:"Event",seat:"Seat(s)",from:"Before",to:"After",source:"Source",holder:"Sitting member now (if changed)",lean:"Lean for next election",conf:"Confidence",reason:"One-line reason",oldSeat:"Old seat",newSeat:"New seat",noteL:"Note / source",election:"Election",cand:"Candidate"};
+const t=k=>D[lang][k]??(lang==="hi"?T.hi[k]:undefined)??EN[k]??k;
+
+/* ---------- storage ---------- */
+const LSK="janaadhar-v1:";
+function loadLocal(){for(const k in S){try{const v=localStorage.getItem(LSK+k);if(v)S[k]=JSON.parse(v)}catch(e){}}migrate()}
+/* Earlier version held the original app's Meta AI figures as defaults. Drop those, keep anything the person entered. */
+function migrate(){
+ const m=S.meta=S.meta||{};delete m.ranges;delete m.tracker;
+ m.trk2=m.trk2||{lastUpdated:"",nextNote:""};m.myRanges=m.myRanges||{};m.spp=m.spp||{};m.sliders=m.sliders||{};
+ m.delim=m.delim||{};delete m.delim.checks;m.delim.checks2=m.delim.checks2||{};m.delim.after=m.delim.after||{};
+ if(S.log&&Array.isArray(S.log.log)){const old=S.log.log.filter(r=>r[5]==="author's entry, not checked"||(r[0]==="TBD"&&r[1]==="Delimitation notification"));
+  if(old.length){S.log.log=S.log.log.filter(r=>!old.includes(r));for(const r of DEF.log.log)if(!S.log.log.some(x=>x.join("|")===r.join("|")))S.log.log.push(r)}}
+ /* v4: old five-part sliders and seat sheets become one optional score of the person's own */
+ const oW={n:.25,g:.25,s:.2,p:.2,l:.1},oK=Object.keys(oW),oS=v=>Math.round(oK.reduce((a,k)=>a+(Number(v[k])||0)*oW[k],0)),moved=v=>oK.some(k=>k in v&&Number(v[k])!==50);
+ for(const e of ["UP","PB","LS"]){const sv=m.sliders[e];if(sv&&typeof sv==="object"){if(moved(sv))m.sliders[e]=oS(sv);else delete m.sliders[e]}
+  const sh=S["sheet_"+e]&&S["sheet_"+e].s;if(sh)for(const k in sh){const v=sh[k];if(v&&typeof v==="object"&&"n" in v){if(typeof v.o!=="number"&&moved(v))v.o=oS(v);oK.forEach(q=>delete v[q])}}}
+ if(S.monthly&&S.monthly.m&&S.monthly.m["2026-12"]&&S.monthly.m["2026-12"].note==="Start — base data ready"&&Object.keys(S.monthly.m["2026-12"]).length===1)delete S.monthly.m["2026-12"];
+}
+const timers={};
+function save(k){
+ clearTimeout(timers[k]);
+ timers[k]=setTimeout(async()=>{
+  try{localStorage.setItem(LSK+k,JSON.stringify(S[k]))}catch(e){}
+  if(db&&dbOK&&isOwner){try{await db.doc("tracker/"+k).set(S[k]);flash()}catch(e){setState(false)}}else flash();
+ },700);
+}
+function flash(){const e=$("savestate");e.textContent=(dbOK?t("savedDb"):t("savedLocal"))+" · "+t("saved")+" "+new Date().toLocaleTimeString()}
+function setState(ok){dbOK=ok;$("savestate").textContent=ok?t("savedDb"):t("savedLocal")}
+
+/* ---------- language ---------- */
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll("[data-t]").forEach(n=>{if(!n.dataset.en)n.dataset.en=n.textContent;const k=n.dataset.t;n.textContent=lang==="hi"&&T.hi[k]?T.hi[k]:n.dataset.en});
+ $("lang-en").classList.toggle("on",lang==="en");$("lang-hi").classList.toggle("on",lang==="hi");
+ try{localStorage.setItem(LSK+"lang",lang)}catch(e){}
+ renderAll();
+}
+
+/* ---------- countdowns ---------- */
+function localDate(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+function renderCountdowns(){
+ const now=new Date(),start=localDate("2024-06-24"),end=localDate("2029-06-23");
+ const pct=Math.max(0,Math.min(100,(now-start)/(end-start)*100)),dl=Math.ceil((end-now)/864e5);
+ $("countdowns").innerHTML=["UP","PB"].map(k=>`<div><small>${esc(t("cdn")[k])}</small><b>${esc(t("notAnn"))}</b><small>${esc(t("stTerm"))}</small></div>`).join("")+
+  `<div><small>${esc(t("cdn").LS)}</small><b>${dl>0?fmt(dl)+" "+esc(t("days")):"—"}</b><small>${esc(t("lsTerm"))}</small></div>`+
+  `<div><small>${esc(t("termDone"))}</small><b>${pct.toFixed(0)}%</b><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+}
+
+/* ---------- election selector ---------- */
+function renderSeg(){$("elseg").innerHTML=["UP","PB","LS"].map(k=>`<button type="button" data-el="${k}" class="${k===el?"on":""}">${esc(t("elec")[k])}</button>`).join("")}
+
+/* ---------- actual ---------- */
+function rows(){return DATA?DATA[el]:[]}
+function evs(e){return (BY[e]||[]).slice().sort((a,b)=>a[0].localeCompare(b[0]))}
+function nowMap(e){const m={};evs(e).forEach(b=>m[b[1]]=b);return m}
+function ptag(p){return `<span class="ptag" style="background:${pcol(p)};color:${["AAP","TDP"].includes(p)?"#111":"#fff"}">${esc(p)}</span>`}
+function nowTxt(b){return b[3]==="VACANT"?`<b>${esc(t("vacant"))}</b> (${esc(b[0])})`:`${esc(b[2])} ${ptag(b[3])} (${esc(b[0])})`}
+function nowStats(e){const nm=nowMap(e),c={};let ch=0,vac=0;(DATA?DATA[e]:[]).forEach(r=>{const b=nm[r[0]];const p=b?b[3]:r[5];if(p==="VACANT")vac++;else{c[p]=(c[p]||0)+1;if(b&&p!==r[5])ch++}});return {c,ch,vac,held:(BY[e]||[]).filter(b=>b[3]!=="VACANT").length}}
+function tally(){const c={};rows().forEach(r=>c[r[5]]=(c[r[5]]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+function renderActual(){
+ const cfg=CFG[el],tl=tally(),tot=rows().length;
+ $("actTitle").textContent=t("elec")[el];
+ if(!tot){$("actBig").textContent="…";return}
+ const [p1,n1]=tl[0];
+ $("actBig").innerHTML=`<span style="color:${pcol(p1)}">${esc(p1)}</span> ${n1}<span style="font-size:.4em"> / ${tot}</span>`;
+ const d=n1-cfg.maj;
+ $("actMaj").textContent=`${t("largest")}: ${p1} ${n1} · ${t("majority")} ${cfg.maj} · ${d>=0?"+"+d+" "+t("ahead"):d+" "+t("behind")}`;
+ $("actBar").innerHTML=tl.map(([p,n])=>`<span title="${esc(p)} ${n}" style="width:${n/tot*100}%;background:${pcol(p)}"></span>`).join("")+`<i class="maj" style="left:${cfg.maj/tot*100}%" title="${t("majority")} ${cfg.maj}"></i>`;
+ $("actBar").setAttribute("aria-label",tl.map(([p,n])=>p+" "+n).join(", "));
+ $("actLegend").innerHTML=tl.map(([p,n])=>`<span><i class="dot" style="background:${pcol(p)}"></i>${esc(p)} <b>${n}</b></span>`).join("");
+ if(el==="LS"){const c=Object.fromEntries(tl);const s=a=>a.reduce((x,p)=>x+(c[p]||0),0);const nda=s(DATA.NDA),ind=s(DATA.INDIA);
+  $("actAlliance").innerHTML=`<div class="res"><div>${esc(t("nda"))}<b>${nda}</b></div><div>${esc(t("india"))}<b>${ind}</b></div><div>${esc(t("othersA"))}<b>${tot-nda-ind}</b></div></div><p class="note">${esc(t("alliNote"))} NDA ${nda-cfg.maj>=0?"+":""}${nda-cfg.maj} ${esc(t("ahead"))}.</p>`}
+ else $("actAlliance").innerHTML="";
+ {const st=nowStats(el),c=st.c;let parts;
+  if(el==="LS"){const s=a=>a.reduce((x,p)=>x+(c[p]||0),0);const nda=s(DATA.NDA),ind=s(DATA.INDIA),tot2=Object.values(c).reduce((x,y)=>x+y,0);parts=[`${t("nda")} ${nda}`,`${t("india")} ${ind}`,`${t("othersA")} ${tot2-nda-ind}`]}
+  else parts=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([p,n])=>p+" "+n);
+  if(st.vac)parts.push(t("vacN")+" "+st.vac);
+  $("actNow").innerHTML=`${esc(t("nowLine"))}: ${esc(parts.join(" · "))}. <a href="#tracker">${esc(t("nowLink"))}</a>.`}
+ $("actSource").textContent=(lang==="hi"?(el==="LS"?"स्रोत: ECI, लोकसभा 2024 सांख्यिकीय रिपोर्ट 33।":"स्रोत: vidhansabhaindia.com द्वारा संकलित ECI नतीजे; दलवार जोड़ ECI से मेल खाते हैं।"):(el==="LS"?"Source: ECI, Lok Sabha 2024 statistical report 33.":"Source: ECI results as compiled by vidhansabhaindia.com; party totals match ECI."))+" "+tot+" "+t("seats")+".";
+}
+
+/* ---------- prediction ---------- */
+function spp(){const v=S.meta.spp&&S.meta.spp[el];return typeof v==="number"&&v>=0?v:0.5}
+function baseline(){
+ const cfg=CFG[el],c=Object.fromEntries(tally());
+ if(el==="LS"){const s=a=>a.reduce((x,p)=>x+(c[p]||0),0);return [s(DATA.NDA),s(DATA.INDIA)]}
+ return [c[cfg.inc]||0,c[cfg.opp]||0];
+}
+function elecAuto(e){const K=keyRows(e);let s=0,have=0;const nn=[],ll=[],yy=[];
+ K.forEach(r=>{const u=useOf(e,r[0]);s+=u.v;if(u.src!=="none")have++;const x=nsFor(e,r[0]);if(x){if(x.national.score!=null)nn.push(x.national.score);if(x.local.score!=null)ll.push(x.local.score)}const y=ytFor(e,r[0]);if(y&&y.score!=null)yy.push(y.score)});
+ const avg=a=>a.length?Math.round(a.reduce((p,q)=>p+q,0)/a.length):null;
+ return {score:K.length?Math.round(s/K.length):50,have,n:K.length,nat:avg(nn),loc:avg(ll),yt:avg(yy)}}
+function elecOvr(){const v=S.meta.sliders[el];return typeof v==="number"?v:null}
+/* ---------- owner-only workings; others see a published summary ---------- */
+let isOwner=false,PS={},psLive=false,pubT=null;const PSC="publicSummary";
+const SPP0=0.5;
+function autoR(e,no){const x=nsFor(e,no),y=ytFor(e,no);if(!x&&!y)return null;const g=(k,f)=>x?x[k][f]:null,h=f=>y?y[f]:null,c=f=>combine(g("national",f),g("local",f),h(f));const v=c("score");if(v==null)return null;const lo=c("low"),hi=c("high");return {v,lo:Math.min(lo??v,v),hi:Math.max(hi??v,v)}}
+function useAuto(e,no){const a=autoR(e,no);return a?{...a,src:"auto"}:{v:50,lo:50,hi:50,src:"none"}}
+function pubPred(e){const keep=el;el=e;try{const cfg=CFG[e],K=keyRows(e),m=k=>K.length?Math.round(K.reduce((s,r)=>s+useAuto(e,r[0])[k],0)/K.length):50,sc=m("v"),lo=m("lo"),hi=m("hi"),[bi,bo]=baseline(),rest=cfg.total-bi-bo,f=x=>Math.max(0,Math.min(bi+bo,Math.round(bi+(x-50)*SPP0))),inc=f(sc);return {inc,opp:bi+bo-inc,rest,score:sc,incLo:f(lo),incHi:f(hi)}}finally{el=keep}}
+function resHtml(cfg,p){const tot=p.inc+p.opp,lo=p.incLo??p.inc,hi=p.incHi??p.inc,rg=(a,b)=>a!==b?`<small class="note" style="display:block">${esc(t("rangeL"))} ${a}–${b}</small>`:"";
+ return `<div>${esc(t("inc"))} (${esc(cfg.inc)})<b style="color:var(--pre)">${p.inc}</b>${rg(lo,hi)}</div><div>${esc(t("opp"))} (${esc(cfg.opp)})<b>${p.opp}</b>${rg(tot-hi,tot-lo)}</div><div>${esc(t("rest"))}<b>${p.rest}</b></div>`}
+function predOf(e){const keep=el;el=e;try{const cfg=CFG[e],A=elecAuto(e),ov=elecOvr(),sc=ov!=null?ov:A.score,[bi,bo]=baseline(),rest=cfg.total-bi-bo,sh=(sc-50)*spp(),inc=Math.max(0,Math.min(bi+bo,Math.round(bi+sh)));return {inc,opp:bi+bo-inc,rest,score:sc}}finally{el=keep}}
+function posMap(e){const o={};(DATA?DATA[e]:[]).forEach(r=>{const u=useAuto(e,r[0]);if(u.src!=="none")o[r[0]]=band(u.v)});return o}
+function cleanPS(x){if(!x||!CFG[x.el])return null;const ok=v=>Number.isInteger(v)&&v>=0&&v<=1000;if(!ok(x.inc)||!ok(x.opp)||!ok(x.rest))return null;
+ const pos={};if(x.pos&&typeof x.pos==="object")for(const k in x.pos){const b=x.pos[k];if(/^\d{1,4}$/.test(k)&&Number.isInteger(b)&&b>=0&&b<=4)pos[k]=b}
+ return {el:x.el,inc:x.inc,opp:x.opp,rest:x.rest,incLo:ok(x.incLo)?x.incLo:x.inc,incHi:ok(x.incHi)?x.incHi:x.inc,pos,updated:String(x.updated||"").slice(0,10)}}
+function pubSummary(){if(!isOwner||!db||!dbOK||!DATA||!nsLive||!ytReady||!psLive)return;clearTimeout(pubT);pubT=setTimeout(async()=>{
+ for(const e of ["UP","PB","LS"]){const P=pubPred(e),body={inc:P.inc,opp:P.opp,rest:P.rest,incLo:P.incLo,incHi:P.incHi,pos:posMap(e)},cur=PS[e];
+  if(cur&&JSON.stringify({inc:cur.inc,opp:cur.opp,rest:cur.rest,incLo:cur.incLo,incHi:cur.incHi,pos:cur.pos})===JSON.stringify(body))continue;
+  try{await db.doc(PSC+"/"+e).set({el:e,...body,updated:new Date().toLocaleDateString("en-CA")})}catch(x){}}},1500)}
+/* ---------- graphs: dated points, saved per election and month ---------- */
+const TRC="trend",TSC="trendScores";let TRraw={},TSraw={},trLive=false,tsLive=false,trT=null,gran="weekly";
+const isDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d),i0=v=>Number.isInteger(v)&&v>=0&&v<=1000,s0=v=>Number.isInteger(v)&&v>=0&&v<=100;
+function cleanTRday(v){if(!v||!i0(v.inc)||!i0(v.opp)||!i0(v.rest))return null;const pos={};if(v.pos&&typeof v.pos==="object")for(const k in v.pos){const b=v.pos[k];if(/^\d{1,4}$/.test(k)&&Number.isInteger(b)&&b>=0&&b<=4)pos[k]=b}return {inc:v.inc,opp:v.opp,rest:v.rest,pos}}
+function cleanTSday(v){if(!v||!s0(v.score))return null;const seats={};if(v.seats&&typeof v.seats==="object")for(const k in v.seats){const b=v.seats[k];if(/^\d{1,4}$/.test(k)&&s0(b))seats[k]=b}return {score:v.score,seats}}
+function monthDocs(raw,clean){const o={UP:{},PB:{},LS:{}};for(const id in raw){const x=raw[id];if(!x||!CFG[x.el]||!x.days||typeof x.days!=="object")continue;for(const d in x.days){if(!isDate(d))continue;const v=clean(x.days[d]);if(v)o[x.el][d]=v}}return o}
+const today=()=>new Date().toLocaleDateString("en-CA");
+/* weekly points rebuilt from the news-score history (owner only) */
+function histOf(e){const K=keyRows(e),byW={};
+ K.forEach(r=>{const x=nsFor(e,r[0]),y=ytFor(e,r[0]);if(!x)return;const add=(w,n,l)=>{if(!isDate(w))return;const c=combine(n,l,ytAt(y,w));if(c==null)return;(byW[w]=byW[w]||{})[r[0]]=c};add(x.week,x.national.score,x.local.score);x.history.forEach(h=>add(h.week,h.national,h.local))});
+ const out={},keep=el;el=e;try{const cfg=CFG[e],[bi,bo]=baseline(),rest=cfg.total-bi-bo;
+  for(const w in byW){const m=byW[w],sc=Math.round(K.reduce((a,r)=>a+(m[r[0]]??50),0)/(K.length||1)),inc=Math.max(0,Math.min(bi+bo,Math.round(bi+(sc-50)*SPP0))),pos={};for(const k in m)pos[k]=band(m[k]);out[w]={pub:{inc,opp:bi+bo-inc,rest,pos},prv:{score:sc,seats:{...m}}}}}finally{el=keep}
+ return out}
+function curPoint(e){const P=pubPred(e),seats={};(DATA?DATA[e]:[]).forEach(r=>{const u=useAuto(e,r[0]);if(u.src!=="none")seats[r[0]]=u.v});return {pub:{inc:P.inc,opp:P.opp,rest:P.rest,pos:posMap(e)},prv:{score:P.score,seats}}}
+function recordTrend(){if(!isOwner||!db||!dbOK||!DATA||!nsLive||!ytReady||!trLive||!tsLive)return;clearTimeout(trT);trT=setTimeout(async()=>{
+ const TR=monthDocs(TRraw,cleanTRday),TS=monthDocs(TSraw,cleanTSday),d0=today();
+ for(const e of ["UP","PB","LS"]){const add={},H=histOf(e);for(const w in H)if(w<d0&&!TR[e][w])add[w]=H[w];add[d0]=curPoint(e);
+  const wPub={},wPrv={};for(const d in add){const m=d.slice(0,7);if(JSON.stringify(TR[e][d])!==JSON.stringify(add[d].pub))(wPub[m]=wPub[m]||{})[d]=add[d].pub;if(JSON.stringify(TS[e][d])!==JSON.stringify(add[d].prv))(wPrv[m]=wPrv[m]||{})[d]=add[d].prv}
+  for(const [col,raw,W] of [[TRC,TRraw,wPub],[TSC,TSraw,wPrv]])for(const m in W){const id=e+"-"+m,old=raw[id]&&raw[id].days||{};try{await db.doc(col+"/"+id).set({el:e,month:m,days:{...old,...W[m]}})}catch(x){}}}},2000)}
+function ptsOf(e){const TR=monthDocs(TRraw,cleanTRday)[e],TS=isOwner?monthDocs(TSraw,cleanTSday)[e]:{},o={};
+ if(isOwner&&nsLive){const H=histOf(e);for(const w in H)o[w]={...H[w].pub,...H[w].prv}}
+ for(const d in TR)o[d]={...(o[d]||{}),...TR[d]};for(const d in TS)o[d]={...(o[d]||{}),...TS[d]};
+ if(isOwner&&DATA&&nsLive){const c=curPoint(e);o[today()]={...c.pub,...c.prv}}
+ return Object.keys(o).sort().map(d=>[d,o[d]])}
+function monday(d){const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7));return x.toISOString().slice(0,10)}
+function aggr(P){if(gran==="daily")return P;const m=new Map();P.forEach(([d,v])=>m.set(gran==="weekly"?monday(d):d.slice(0,7),v));return [...m.entries()]}
+function glabel(k){const L=lang==="hi"?"hi-IN":"en-IN";if(k.length===7)return new Date(k+"-01T00:00:00Z").toLocaleDateString(L,{month:"short",year:"numeric",timeZone:"UTC"});const s=new Date(k+"T00:00:00Z").toLocaleDateString(L,{day:"numeric",month:"short",timeZone:"UTC"});return gran==="weekly"?(lang==="hi"?s+" से":"w/c "+s):s}
+function chart(o){const w=600,h=o.h||200,pl=o.pl||40,pr=10,pt=10,pb=26,n=o.labels.length,X=i=>n<2?pl+(w-pl-pr)/2:pl+(w-pl-pr)*i/(n-1),Y=v=>pt+(h-pt-pb)*(1-(v-o.ymin)/(o.ymax-o.ymin||1));
+ let g=`<svg class="gr" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(o.aria||"")}">`;
+ (o.ticks||[]).forEach(([v,l])=>g+=`<line x1="${pl}" x2="${w-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="2" y="${Y(v)+4}">${esc(l)}</text>`);
+ if(o.ref!=null)g+=`<line x1="${pl}" x2="${w-pr}" y1="${Y(o.ref)}" y2="${Y(o.ref)}" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="5 4"/>`;
+ const step=Math.max(1,Math.ceil(n/6));o.labels.forEach((l,i)=>{if(i%step===0||i===n-1)g+=`<text x="${Math.max(0,Math.min(X(i)-24,w-70))}" y="${h-6}">${esc(l)}</text>`});
+ o.series.forEach(s=>{const p=s.vals.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);if(!p.length)return;let d="";p.forEach((q,i)=>{d+=i?(s.step?`H${q[0]}V${q[1]}`:`L${q[0]},${q[1]}`):`M${q[0]},${q[1]}`});
+  g+=`<path d="${d}" fill="none" style="stroke:${s.color}" stroke-width="2.5"/>`+p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" style="fill:${s.color}"/>`).join("")});
+ return g+"</svg>"}
+function grMsg(n){return n===0?`<p class="note">${esc(t("grNone"))}</p>`:n===1?`<p class="note">${esc(t("grOne"))}</p>`:""}
+function renderTrend(){if(!$("grSeg"))return;
+ $("grSeg").innerHTML=[["daily","grD"],["weekly","grW"],["monthly","grM"]].map(([k,l])=>`<button type="button" data-gran="${k}" class="${gran===k?"on":""}" aria-pressed="${gran===k}">${esc(t(l))}</button>`).join("");
+ $("grNote").textContent=t(isOwner?"grNoteOwn":"grNoteVis");
+ const cfg=CFG[el],A=aggr(ptsOf(el)),labels=A.map(a=>glabel(a[0]));
+ $("grCap1").textContent=t("grCap1")+" · "+t("next")[el];
+ const tk=[0,Math.round(cfg.total/2),cfg.total].map(v=>[v,String(v)]);
+ $("grSeats").innerHTML=grMsg(A.length)+(A.length?chart({labels,ymin:0,ymax:cfg.total,ref:cfg.maj,ticks:tk,aria:t("grCap1"),series:[{color:"var(--pre)",vals:A.map(a=>a[1].inc??null)},{color:"var(--act)",vals:A.map(a=>a[1].opp??null)}]}):"");
+ $("grLeg1").innerHTML=`<span><i class="dot" style="background:var(--pre)"></i>${esc(t("grInc"))} (${esc(cfg.inc)})</span><span><i class="dot" style="background:var(--act)"></i>${esc(t("grOpp"))} (${esc(cfg.opp)})</span><span>– – ${esc(t("grMaj"))} ${cfg.maj}</span>`;
+ const As=A.filter(a=>a[1].score!=null);
+ $("grScore").innerHTML=isOwner?grMsg(As.length)+(As.length?chart({labels:As.map(a=>glabel(a[0])),ymin:0,ymax:100,ref:50,ticks:[[0,"0"],[50,"50"],[100,"100"]],aria:t("grCap2"),series:[{color:"var(--pre)",vals:As.map(a=>a[1].score)}]}):""):"";
+}
+function seatGraph(e,no){const A=aggr(ptsOf(e).map(([d,v])=>[d,isOwner?(v.seats?v.seats[no]:undefined):(v.pos?v.pos[no]:undefined)]).filter(a=>a[1]!=null));
+ const labels=A.map(a=>glabel(a[0]));let svg="";
+ if(A.length){if(isOwner)svg=chart({h:160,labels,ymin:0,ymax:100,ref:50,ticks:[[0,"0"],[50,"50"],[100,"100"]],aria:t("grSeatH"),series:[{color:"var(--pre)",vals:A.map(a=>a[1])}]});
+  else{const B=t("bandS");svg=chart({h:170,pl:110,labels,ymin:0,ymax:4,ticks:[4,3,2,1,0].map(i=>[4-i,B[i]]),aria:t("grSeatH"),series:[{color:"var(--pre)",step:true,vals:A.map(a=>4-a[1])}]})}}
+ return `<div class="seatgr"><b>${esc(t("grSeatH"))}</b> <small class="note">(${esc(t({daily:"grD",weekly:"grW",monthly:"grM"}[gran]))})</small>${grMsg(A.length)}${svg}</div>`}
+/* public.json: a copy of the shareable data, readable without a Claude login (rebuilt by the daily run) */
+function applyPublic(j){if(!j||typeof j!=="object")return;pubStatic=true;
+ if(!cfgLive&&j.weights){const w=cleanW(j.weights);if(w)W=w}
+ if(!psLive&&j.publicSummary&&typeof j.publicSummary==="object"){const o={};for(const k in j.publicSummary){const x=cleanPS(j.publicSummary[k]);if(x)o[x.el]=x}PS=o}
+ if(!trLive&&j.trend&&typeof j.trend==="object"){const o={};for(const id in j.trend)if(/^(UP|PB|LS)-\d{4}-\d{2}$/.test(id))o[id]=j.trend[id];TRraw=o}
+ if(!cnLive&&j.candidates&&typeof j.candidates==="object"){const o={};for(const id in j.candidates){const x=cleanCN(id,j.candidates[id]);if(x)o[x.el+"-"+x.seatNo]=x}CN=o}
+ if(!tkLive&&j.newsTicker&&typeof j.newsTicker==="object"){tkStatic=true;TK=Object.entries(j.newsTicker).map(([id,x])=>cleanTK(id,x)).filter(Boolean)}
+ if(DATA)renderAll()}
+function meterHtml(cfg,s){if(s==null||!isFinite(s))return "";const v=Math.round(Math.max(0,Math.min(100,s)));return `<div class="mth"><b>${esc(t("scoreLbl"))}: ${v}/100</b><span class="note">${esc(t("mtOwn"))}</span></div><div class="mtb" role="img" aria-label="${esc(t("scoreLbl"))} ${v}/100"><span class="mid"></span><i style="left:${v}%"></i></div><div class="mts"><span>${esc(t("mtTo").replace("{p}",cfg.opp))}</span><span>${esc(t("mtMid"))}</span><span>${esc(t("mtTo").replace("{p}",cfg.inc))}</span></div>`}
+function renderPredPublic(){const cfg=CFG[el],p=PS[el];
+ if(!p){$("preRes").innerHTML="";$("preMaj").textContent="";$("pubNote").textContent=t(psLive||pubStatic||!db?"pubNone":"pubLoading");return}
+ $("preRes").innerHTML=resHtml(cfg,p);
+ const d=p.inc-cfg.maj;$("preMaj").textContent=`${cfg.inc} · ${t("majority")} ${cfg.maj}: ${d>=0?"+"+d+" "+t("ahead"):d+" "+t("behind")} (${t("illus")})`;
+ $("pubNote").textContent=t("pubNote").replace("{d}",p.updated||"—")}
+function posOf(e,no){if(isOwner){const u=useAuto(e,no);return u.src==="none"?null:{b:band(u.v),src:null}}const p=PS[e],b=p?p.pos[no]:undefined;return b==null?null:{b,src:null}}
+function renderPred(){
+ const cfg=CFG[el];
+ $("preTitle").textContent=t("next")[el];
+ if(!isOwner){renderPredPublic();renderTrend();return}
+ pubSummary();recordTrend();renderTrend();
+ const A=elecAuto(el),ov=elecOvr(),sc=ov!=null?ov:A.score;
+ $("sliders").innerHTML=`<div class="sugc"><span class="lbl">${esc(t("autoLbl"))}</span><div><b>${esc(t("nat"))}</b> (${W.nat}%): ${A.nat==null?esc(t("noData")):A.nat} · <b>${esc(t("loc"))}</b> (${W.loc}%): ${A.loc==null?esc(t("noData")):A.loc} · <b>${esc(t("yt"))}</b> (${W.yt}%): ${A.yt==null?esc(t("noData")):A.yt}</div>${socHtml()}<div class="note">${esc(t("elecHow").replace("{h}",A.have).replace("{n}",A.n))}</div></div>`;
+ renderW();
+ if(document.activeElement!==$("ovr"))$("ovr").value=ov==null?"":ov;
+ if(document.activeElement!==$("spp"))$("spp").value=spp();
+ $("score").textContent=sc;$("scoreSrc").textContent="("+t(ov!=null?"srcYou":"srcAuto")+")";
+ if(!DATA){$("preRes").innerHTML="";$("preMeter").innerHTML="";$("preBase").textContent="";return}
+ const [bi,bo]=baseline(),rest=cfg.total-bi-bo,sh=(sc-50)*spp();
+ const inc=Math.max(0,Math.min(bi+bo,Math.round(bi+sh))),opp=bi+bo-inc;
+ const PP=pubPred(el);
+ $("preBase").innerHTML=`<b>${esc(t("baseLine").replace("{y}",cfg.yr))}</b>: ${esc(cfg.inc)} ${bi} · ${esc(cfg.opp)} ${bo} · ${esc(t("rest"))} ${rest}<br><b>${esc(t("pubScen"))}</b>: ${esc(t("scoreS"))} ${PP.score} · ${esc(cfg.inc)} ${PP.inc} · ${esc(cfg.opp)} ${PP.opp}<br><b>${esc(t("ownScen"))}</b>: ${esc(cfg.inc)} ${inc} · ${esc(cfg.opp)} ${opp}`;
+ $("preRes").innerHTML=resHtml(cfg,PP);$("preMeter").innerHTML=meterHtml(cfg,PP.score);
+ const d=PP.inc-cfg.maj;
+ $("preMaj").textContent=`${cfg.inc} · ${t("majority")} ${cfg.maj}: ${d>=0?"+"+d+" "+t("ahead"):d+" "+t("behind")} (${t("illus")})`;
+ const R=(S.meta.myRanges&&S.meta.myRanges[el])||[];
+ $("ranges").innerHTML=`<tr><th>${esc(t("partyH"))}</th><th>${esc(t("lo"))}</th><th>${esc(t("hi"))}</th></tr>`+[cfg.inc,cfg.opp,t("othersA")].map((p,i)=>{const r=R[i]||[];return `<tr><td><i class="dot" style="background:${pcol(i<2&&el!=="LS"?p:"")}"></i>${esc(p)}</td><td><input type="number" min="0" max="${cfg.total}" id="rg-${i}-0" value="${esc(r[0])}" aria-label="${esc(p)} ${esc(t("lo"))}"></td><td><input type="number" min="0" max="${cfg.total}" id="rg-${i}-1" value="${esc(r[1])}" aria-label="${esc(p)} ${esc(t("hi"))}"></td></tr>`}).join("");
+}
+
+/* ---------- seat table ---------- */
+function seatList(){
+ const q=$("q").value.trim().toLowerCase(),fp=$("fp").value,fr=$("fr").value;
+ let L=rows().filter(r=>(!fp||r[5]===fp)&&(!fr||(el==="LS"?r[2]===fr:r[3]===fr||(fr==="GEN"&&!r[3])))&&(!q||(r[1]+" "+r[2]+" "+r[4]+" "+r[6]).toLowerCase().includes(q)));
+ const idx={no:0,cons:1,area:2,winner:4,party:5,margin:8}[sortK];
+ L.sort((a,b)=>{const x=a[idx],y=b[idx];return (typeof x==="number"&&typeof y==="number"?x-y:String(x??"").localeCompare(String(y??"")))*sortD});
+ return L;
+}
+function fillFilters(){
+ const tl=tally();
+ $("fp").innerHTML=`<option value="">${esc(t("all"))}</option>`+tl.map(([p,n])=>`<option value="${esc(p)}">${esc(p)} (${n})</option>`).join("");
+ if(el==="LS"){const st=[...new Set(rows().map(r=>r[2]))];$("fr").innerHTML=`<option value="">${esc(t("all"))}</option>`+st.map(s=>`<option>${esc(s)}</option>`).join("")}
+ else $("fr").innerHTML=`<option value="">${esc(t("all"))}</option><option value="SC">SC</option><option value="ST">ST</option><option value="GEN">General</option>`;
+}
+function renderSeats(){
+ const L=seatList(),per=25,pages=Math.max(1,Math.ceil(L.length/per));page=Math.min(page,pages-1);
+ const cols=[["no",t("no")],["cons",t("cons")],["area",el==="LS"?t("state"):el==="PB"?t("res"):t("area")],["winner",t("winner")],["party",t("partyH")],["runner",t("runner")],["margin",t("margin")]];
+ const sh=S["sheet_"+el].s,nm=nowMap(el);
+ $("seatTbl").innerHTML=`<thead><tr>${cols.map(([k,l])=>`<th>${k==="runner"?esc(l):`<button type="button" data-sort="${k}">${esc(l)}${sortK===k?(sortD>0?" ▲":" ▼"):""}</button>`}</th>`).join("")}</tr></thead><tbody>`+
+ L.slice(page*per,page*per+per).map(r=>`<tr class="click" tabindex="0" data-no="${r[0]}"><td class="n">${r[0]}</td><td><b>${esc(r[1])}</b></td><td>${el==="PB"?esc(r[3]||"—"):esc(r[2])}${el==="UP"&&r[3]?" · "+esc(r[3]):""}</td><td>${esc(r[4])}${nm[r[0]]?`<br><small>${esc(t("nowCol"))}: ${nowTxt(nm[r[0]])}</small>`:""}</td><td>${ptag(r[5])}</td><td>${esc(r[6])}${r[7]?" ("+esc(r[7])+")":""}</td><td class="n">${fmt(r[8])}</td></tr>`).join("")+"</tbody>";
+ $("pginfo").textContent=`${L.length} ${t("showing")} · ${t("page")} ${page+1} ${t("of")} ${pages}`;
+ $("prev").disabled=page===0;$("next").disabled=page>=pages-1;
+}
+
+/* ---------- key seats ---------- */
+function renderKey(){
+ const isLS=el==="LS";$("kstWrap").hidden=!isLS;
+ if(isLS&&DATA){const st=[...new Set(rows().map(r=>r[2]))].sort(),cur=$("kst").value;
+  $("kst").innerHTML=`<option value="">${esc(t("allStates"))}</option>`+st.map(x=>`<option>${esc(x)}</option>`).join("");if(st.includes(cur))$("kst").value=cur}
+ const fs=isLS?$("kst").value:"",n=fs?10:20;
+ const L=keyRows(el,fs,n);
+ const nm=nowMap(el),sh=S["sheet_"+el].s;
+ $("keyTbl").innerHTML=`<thead><tr><th>${esc(t("cons"))}</th><th>${esc(isLS?t("state"):el==="PB"?t("res"):t("area"))}</th><th>${esc(t("winner"))}</th><th>${esc(t("runner"))}</th><th>${esc(t("margin"))}</th><th>${esc(t("nowCol"))}</th><th>${esc(t("candCol"))}</th><th>${esc(t("posL"))}</th></tr></thead><tbody>`+
+ L.map(r=>`<tr class="click" tabindex="0" data-no="${r[0]}"><td><b>${esc(r[1])}</b></td><td>${esc(isLS?r[2]:el==="PB"?(r[3]||"—"):r[2])}</td><td>${esc(r[4])} ${ptag(r[5])}</td><td>${esc(r[6])}${r[7]?" ("+esc(r[7])+")":""}</td><td class="n">${fmt(r[8])}</td><td>${nm[r[0]]?nowTxt(nm[r[0]]):`<span class="nil">—</span>`}</td><td>${candShort(el,r[0])}</td><td>${(()=>{const q=posOf(el,r[0]);return q?esc(t("bandS")[q.b]):`<span class="note">${esc(t("noData"))}</span>`})()}</td></tr>`).join("")+"</tbody>";
+ $("bypollNote").textContent=t("keyHow");
+}
+
+/* ---------- automatic news scores (written by a weekly Claude run) ---------- */
+const NSC="newsScores";let NS={},nsLive=false;
+function okUrl(u){return typeof u==="string"&&/^https:\/\/[^\s"'<>]+$/.test(u)}
+const num=v=>typeof v==="number"&&isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):null;
+function cleanComp(c){c=c&&typeof c==="object"?c:{};const sc=num(c.score);return {score:sc,low:sc==null?null:num(c.low)??sc,high:sc==null?null:num(c.high)??sc,reason:String(c.reason||"").slice(0,300),sources:(Array.isArray(c.sources)?c.sources:[]).filter(okUrl).slice(0,3),outlets:(Array.isArray(c.outlets)?c.outlets:[]).filter(o=>o&&typeof o==="object").slice(0,20).map(o=>({name:String(o.name||"").slice(0,60),score:num(o.score),url:okUrl(o.url)?o.url:""})).filter(o=>o.name&&o.score!=null)}}
+function cleanNS(id,x){if(!x||!CFG[x.el]||!Number.isInteger(x.seatNo))return null;
+ const h=(Array.isArray(x.history)?x.history:[]).filter(y=>y&&typeof y==="object").slice(0,12).map(y=>({week:String(y.week||"").slice(0,10),national:num(y.national),local:num(y.local)}));
+ return {id,el:x.el,seatNo:x.seatNo,seat:String(x.seat||""),state:String(x.state||""),week:String(x.week||"").slice(0,10),national:cleanComp(x.national),local:cleanComp(x.local),history:h}}
+function combine(n,l,y){let s=0,w=0;[[n,W.nat],[l,W.loc],[y,W.yt]].forEach(([v,k])=>{if(v!=null&&k>0){s+=v*k;w+=k}});return w?Math.round(s/w):null}
+/* ---------- automatic YouTube scores (written by the daily Claude run) ---------- */
+const YTC="ytScores";let YT={},ytReady=false,cfgLive=false;
+const okYt=u=>okUrl(u)&&/^https:\/\/((www|m)\.)?youtube\.com\/|^https:\/\/youtu\.be\//.test(u);
+function cleanYT(id,x){if(!x||!CFG[x.el]||!Number.isInteger(x.seatNo))return null;const sc=num(x.score);
+ const vids=(Array.isArray(x.videos)?x.videos:[]).filter(v=>v&&typeof v==="object"&&okYt(v.url)).slice(0,10).map(v=>({url:v.url,channel:String(v.channel||"").slice(0,60),title:String(v.title||"").slice(0,140),views:Number.isInteger(v.views)&&v.views>=0?v.views:null,stance:[1,0,-1].includes(v.stance)?v.stance:0,date:String(v.date||"").slice(0,10)}));
+ const h=(Array.isArray(x.history)?x.history:[]).filter(y=>y&&typeof y==="object"&&isDate(String(y.date||""))).slice(-60).map(y=>({date:y.date,score:num(y.score)}));
+ return {id,el:x.el,seatNo:x.seatNo,seat:String(x.seat||"").slice(0,80),state:String(x.state||"").slice(0,40),date:isDate(String(x.date||""))?x.date:"",score:sc,low:sc==null?null:num(x.low)??sc,high:sc==null?null:num(x.high)??sc,reason:String(x.reason||"").slice(0,300),nComments:Number.isInteger(x.nComments)&&x.nComments>=0?x.nComments:0,videos:vids,history:h}}
+function ytFor(e,no){return YT[e+"-"+no]||null}
+/* YouTube score for a news week: the latest daily score dated inside that week */
+function ytAt(y,w){if(!y||!isDate(w))return null;const end=new Date(Date.parse(w)+6*864e5).toISOString().slice(0,10);let b=null;[{date:y.date,score:y.score}].concat(y.history).forEach(h=>{if(h.score!=null&&h.date>=w&&h.date<=end&&(!b||h.date>b.date))b=h});return b?b.score:null}
+function seatView(e,no){const x=nsFor(e,no),y=ytFor(e,no);if(!x&&!y)return null;const b=x||{el:e,seatNo:no,seat:y.seat,state:y.state,week:"",national:cleanComp(null),local:cleanComp(null),history:[]};return {...b,yt:y}}
+const stTxt=v=>t(v>0?"stG":v<0?"stB":"stN");
+function ytHtml(y){if(!y)return `<div><b>${esc(t("yt"))}</b> (${W.yt}%): ${esc(t("noData"))}</div>`;
+ return `<div><b>${esc(t("yt"))}</b> (${W.yt}%): ${y.score==null?esc(t("noData")):`<b>${y.score}</b>`}${y.score!=null&&(y.low!==y.score||y.high!==y.score)?` <small class="note">(${esc(t("rangeL"))} ${y.low}–${y.high})</small>`:""} <small class="note">${esc(t("ytLbl"))}${y.date?" · "+esc(y.date):""}</small>${y.reason?` · ${esc(y.reason)}`:""}${y.videos.length?`<details class="src note"><summary>${esc(t("ytVids"))} (${y.videos.length}${y.nComments?`; ${y.nComments} ${esc(t("ytCm"))}`:""})</summary><ul>${y.videos.map(v=>`<li><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.title||host(v.url,0))}</a>${v.channel?" · "+esc(v.channel):""}${v.views!=null?` · ${v.views.toLocaleString("en-IN")} ${esc(t("ytViews"))}`:""} · ${esc(stTxt(v.stance))}${v.date?` · ${esc(v.date)}`:""}</li>`).join("")}</ul></details>`:""}</div>`}
+function renderW(){const b=$("wEdit");if(!b||b.contains(document.activeElement))return;
+ b.innerHTML=`<details class="card" style="margin:8px 0"><summary>${esc(t("wH"))}: ${esc(t("nat"))} ${W.nat}% · ${esc(t("loc"))} ${W.loc}% · ${esc(t("yt"))} ${W.yt}%</summary><div class="row">${["nat","loc","yt"].map(k=>`<div><label for="w-${k}">${esc(t(k))} (%)</label><input id="w-${k}" type="number" min="0" max="100" step="1" style="width:6em" value="${W[k]}"></div>`).join("")}</div><p class="note">${esc(t("wNote"))}</p><div class="row"><button type="button" id="wSave">${esc(t("wSave"))}</button><button type="button" id="wReset">${esc(t("wReset"))}</button> <span id="wMsg" class="note" role="status"></span></div></details>`}
+async function saveW(o){const m=$("wMsg");W={...o};renderAll();if(!db||!dbOK){if(m)m.textContent=t("savedLocal");return}try{await db.doc("config/weights").set({...o,updated:today()});if($("wMsg"))$("wMsg").textContent=t("saved")}catch(x){if($("wMsg"))$("wMsg").textContent=t("sugErr")}}
+function keyRows(e,fs,n){return (DATA?DATA[e]:[]).filter(r=>typeof r[8]==="number"&&(!fs||r[2]===fs)).sort((a,b)=>a[8]-b[8]).slice(0,n||20)}
+function nsFor(e,no){return NS[e+"-"+no]||null}
+function autoOf(e,no){const a=autoR(e,no);return a?a.v:null}
+function myOf(e,no){const v=S["sheet_"+e].s[no];return v&&typeof v.o==="number"?v.o:null}
+function useOf(e,no){const m=myOf(e,no);if(m!=null)return {v:m,src:"you"};const a=autoOf(e,no);return a!=null?{v:a,src:"auto"}:{v:50,src:"none"}}
+function scoreTag(u){return u.src==="none"?`<span class="note">${esc(t("noData"))}</span>`:`<span class="ptag" style="background:${u.src==="you"?"var(--pred)":"#7c2d12"}">${u.v}</span> <small>${esc(t(u.src==="you"?"srcYou":"srcAuto"))}</small>`}
+function host(u,i){try{return new URL(u).hostname}catch(e){return "link "+(i+1)}}
+function compHtml(lb,w,c){return `<div><b>${esc(t(lb))}</b> (${w}%): ${c.score==null?esc(t("noData")):`<b>${c.score}</b>`}${c.score!=null&&(c.low!==c.score||c.high!==c.score)?` <small class="note">(${esc(t("rangeL"))} ${c.low}–${c.high})</small>`:""}${c.outlets.length?`<div class="src note">${esc(t("outletsL"))}: ${c.outlets.map(o=>`${o.url?`<a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${esc(o.name)}</a>`:esc(o.name)} ${o.score}`).join(" · ")}</div>`:""}${c.reason?` · ${esc(c.reason)}`:""}${c.sources.length?`<div class="src note">${esc(t("sugSrc"))}: ${c.sources.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u,i))}</a>`).join("")}</div>`:""}</div>`}
+function socHtml(){return `<div class="note">${["insta","fb","xsoc"].map(k=>`${esc(t(k))} (0%): ${esc(t("noData"))}`).join(" · ")}</div>`}
+function nsCard(x,withSeat){const a=autoOf(x.el,x.seatNo),my=myOf(x.el,x.seatNo);
+ return `<div class="sugc"><span class="lbl">${esc(t("autoLbl"))}</span><div>${withSeat?`<b>${esc(x.seat)}</b>${x.state?" · "+esc(x.state):""} · `:""}${esc(t("autoScore"))}: <b>${a==null?"—":a}</b>${x.week?` · ${esc(t("sugWeek"))} ${esc(x.week)}`:""}</div>${compHtml("nat",W.nat,x.national)}${compHtml("loc",W.loc,x.local)}${ytHtml(x.yt)}${socHtml()}${x.history.length?`<div class="note">${esc(t("earlier"))}: ${x.history.map(h=>{const c=combine(h.national,h.local,ytAt(x.yt,h.week));return esc(h.week)+" "+(c==null?"—":c)}).join(" · ")}</div>`:""}${withSeat&&my!=null?`<div class="note">${esc(t("yourOvr"))}: <b>${my}</b></div>`:""}</div>`}
+/* ---------- candidates (written by a weekly Claude run) ---------- */
+const CNC="candidates";let CN={};
+function cleanCN(id,x){if(!x||!CFG[x.el]||!Number.isInteger(x.seatNo))return null;
+ const list=(Array.isArray(x.list)?x.list:[]).filter(c=>c&&typeof c==="object").slice(0,12).map(c=>({name:String(c.name||"").slice(0,80),party:String(c.party||"").slice(0,30),status:["announced","probable","incumbent"].includes(c.status)?c.status:"probable",note:String(c.note||"").slice(0,200),sources:(Array.isArray(c.sources)?c.sources:[]).filter(okUrl).slice(0,3),date:String(c.date||"").slice(0,10)})).filter(c=>c.name);
+ return {el:x.el,seatNo:x.seatNo,checked:String(x.checked||"").slice(0,10),list}}
+function incumbentOf(e,no){const r=DATA&&DATA[e]?DATA[e].find(x=>x[0]===no):null;if(!r)return null;const b=nowMap(e)[no];if(b)return b[3]==="VACANT"?{vacant:true,since:b[0]}:{name:b[2],party:b[3],since:b[0]};return {name:r[4],party:r[5],since:CFG[e].yr}}
+function candList(e,no){const x=CN[e+"-"+no],L=x?x.list.filter(c=>c.status!=="incumbent"):[],inc=incumbentOf(e,no),out=[];
+ if(inc&&!inc.vacant&&!L.some(c=>c.status==="announced"&&c.party===inc.party)){const w=x&&x.list.find(c=>c.status==="incumbent");out.push({name:inc.name,party:inc.party,status:"incumbent",note:w?w.note:"",sources:w?w.sources:[],date:w?w.date:"",def:true})}
+ const rk={announced:0,probable:1};return out.concat(L.slice().sort((a,b)=>rk[a.status]-rk[b.status]||a.party.localeCompare(b.party)))}
+function stTag(st){return `<span class="cst ${st==="announced"?"ann":st==="probable"?"prob":""}">${esc(t(st==="announced"?"stAnn":st==="probable"?"stProb":"stInc"))}</span>`}
+function candHtml(e,no){const L=candList(e,no),x=CN[e+"-"+no],inc=incumbentOf(e,no);
+ return `<div class="cands"><b>${esc(t("candH"))}</b>${x&&x.checked?` <small class="note">· ${esc(t("candChecked"))} ${esc(x.checked)}</small>`:""}<div class="note">${esc(t("candAuto"))}</div>${L.length?`<ul>${L.map(c=>`<li>${ptag(c.party)} <b>${esc(c.name)}</b> ${stTag(c.status)}${c.date?` <small class="note">${esc(c.date)}</small>`:""}${c.note?`<br><small>${esc(c.note)}</small>`:""}${c.sources.length?`<div class="src note">${esc(t("sugSrc"))}: ${c.sources.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u,i))}</a>`).join("")}</div>`:""}</li>`).join("")}</ul>`:`<p class="note">${esc(t(inc&&inc.vacant?"candVac":"none"))}</p>`}</div>`}
+function candShort(e,no){const L=candList(e,no);return L.length?L.slice(0,3).map(c=>`${esc(c.name)} ${ptag(c.party)}${c.status==="incumbent"?"":` <small>${esc(t(c.status==="announced"?"stAnn":"stProb"))}</small>`}`).join("<br>")+(L.length>3?` <small>+${L.length-3}</small>`:""):"—"}
+/* ---------- news ticker (written by a scheduled Claude run) ---------- */
+const TKC="newsTicker",TKK=["election","candidate","cm","lop","pm","lopNational"],TKDAYS=14,TKMAX=15;let TK=[],tkLive=false,tkStatic=false,cnLive=false,pubStatic=false;
+function cleanTK(id,x){if(!x||!CFG[x.el]||!TKK.includes(x.kind)||!/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||""))||!okUrl(x.source))return null;const h=String(x.headline||"").trim().slice(0,160);if(!h)return null;
+ return {id,el:x.el,kind:x.kind,date:x.date,headline:h,source:x.source,seatNo:Number.isInteger(x.seatNo)?x.seatNo:null,state:String(x.state||"").slice(0,40)}}
+function tkFor(e){const c=new Date(Date.now()-TKDAYS*864e5).toLocaleDateString("en-CA");return TK.filter(x=>x.el===e&&x.date>=c).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id)).slice(0,TKMAX)}
+function tkItem(x){return `<span class="tkc">${esc(t("tkK")[x.kind])}</span>${x.state&&el==="LS"?esc(x.state)+": ":""}${esc(x.headline)} <a href="${esc(x.source)}" target="_blank" rel="noopener noreferrer">${esc(host(x.source,0))}</a> <small class="note">${esc(x.date)}</small>`}
+function renderTicker(){if(!$("tkt"))return;const L=tkFor(el);
+ if(!L.length){$("tkt").innerHTML=`<span class="it note">${esc(t(tkLive||tkStatic?"tickerNone":"sugOff"))}</span>`;$("tkt").style.animation="none";$("tkList").innerHTML="";return}
+ $("tkt").style.animation="";$("tkt").innerHTML=L.map(x=>`<span class="it">${tkItem(x)}</span>`).join("");
+ $("tkt").style.setProperty("--tkd",Math.max(30,Math.round(L.reduce((a,x)=>a+x.headline.length+30,0)/9))+"s");
+ $("tkList").innerHTML=`<ul>${L.map(x=>`<li>${tkItem(x)}</li>`).join("")}</ul>`}
+function tkSeat(e,no){const L=tkFor(e).filter(x=>x.seatNo===no);return L.length?`<div class="cands"><b>${esc(t("tkSeatH"))}</b><ul>${L.map(x=>`<li>${tkItem(x)}</li>`).join("")}</ul></div>`:""}
+function renderSugNews(){
+ $("rubric").innerHTML=`<ul>${t("rubric").map(r=>`<li>${esc(fw(r))}</li>`).join("")}</ul>`;
+ if(!nsLive){$("sugNews").innerHTML=`<p class="note">${esc(t("sugOff"))}</p>`;return}
+ const order=keyRows(el).map(r=>r[0]),ix=no=>{const i=order.indexOf(no);return i<0?999:i};
+ const ks=new Set();[NS,YT].forEach(o=>{for(const k in o)if(o[k].el===el)ks.add(o[k].seatNo)});
+ const L=[...ks].map(no=>seatView(el,no)).sort((a,b)=>ix(a.seatNo)-ix(b.seatNo)||a.seatNo-b.seatNo);
+ $("sugNews").innerHTML=L.length?L.map(x=>nsCard(x,true)).join(""):`<p class="note">${esc(t("sugNone"))}</p>`;
+}
+function renderDlgSug(){if(cur==null||!$("dlg").open){$("dlgSug").innerHTML="";return}const x=seatView(el,cur);$("dlgSug").innerHTML=x?nsCard(x,false):`<p class="note">${esc(t("noDataSeat"))}</p>`;dlgCalc()}
+function watchSug(){
+ try{db.collection(PSC).onSnapshot(q=>{psLive=true;const o={};q.docs.forEach(d=>{const x=cleanPS(d.data());if(x)o[x.el]=x});PS=o;renderPred();renderKey();renderPick()},()=>{psLive=false;renderPred()})}catch(e){}
+ try{db.collection(TRC).onSnapshot(q=>{trLive=true;const o={};q.docs.forEach(d=>{if(/^(UP|PB|LS)-\d{4}-\d{2}$/.test(d.id))o[d.id]=d.data()});TRraw=o;renderPred();renderPick()},()=>{trLive=false})}catch(e){}
+ if(isOwner)try{db.collection(TSC).onSnapshot(q=>{tsLive=true;const o={};q.docs.forEach(d=>{if(/^(UP|PB|LS)-\d{4}-\d{2}$/.test(d.id))o[d.id]=d.data()});TSraw=o;renderPred();renderPick()},()=>{tsLive=false})}catch(e){}
+ if(isOwner)try{db.collection(NSC).onSnapshot(q=>{nsLive=true;const o={};q.docs.forEach(d=>{const x=cleanNS(d.id,d.data());if(x)o[x.el+"-"+x.seatNo]=x});NS=o;renderPred();renderSeats();renderKey();renderSugNews();renderSheet();renderPick();renderDlgSug()},()=>{nsLive=false;renderSugNews()})}catch(e){nsLive=false;renderSugNews()}
+ if(isOwner)try{db.collection(YTC).onSnapshot(q=>{ytReady=true;const o={};q.docs.forEach(d=>{const x=cleanYT(d.id,d.data());if(x)o[x.el+"-"+x.seatNo]=x});YT=o;renderPred();renderSeats();renderKey();renderSugNews();renderSheet();renderPick();renderDlgSug()},()=>{ytReady=true;renderPred()})}catch(e){ytReady=true}
+ try{db.collection("config").onSnapshot(q=>{cfgLive=true;let w=null;q.docs.forEach(d=>{if(d.id==="weights")w=cleanW(d.data())});const n=w||{...WDEF};if(JSON.stringify(n)!==JSON.stringify(W)){W=n;renderAll()}},()=>{})}catch(e){}
+ try{db.collection(CNC).onSnapshot(q=>{cnLive=true;const o={};q.docs.forEach(d=>{const x=cleanCN(d.id,d.data());if(x)o[x.el+"-"+x.seatNo]=x});CN=o;renderKey();renderPick()},()=>{})}catch(e){}
+ try{db.collection(TKC).onSnapshot(q=>{tkLive=true;TK=q.docs.map(d=>cleanTK(d.id,d.data())).filter(Boolean);renderTicker();renderPick()},()=>{tkLive=false;renderTicker()})}catch(e){}
+}
+
+/* ---------- perception sheet ---------- */
+function band(v){return v>=70?0:v>=58?1:v>=42?2:v>=28?3:4}
+function sheetNos(){const sh=S["sheet_"+el].s;return [...new Set(keyRows(el).map(r=>r[0]).concat(Object.keys(sh).map(Number)))].sort((a,b)=>a-b)}
+function renderSheet(){
+ const sh=S["sheet_"+el].s,ks=sheetNos();
+ if(!ks.length){$("sheetTbl").innerHTML=`<tr><td>${esc(t("none"))}</td></tr>`;return}
+ $("sheetTbl").innerHTML=`<thead><tr><th>${esc(t("no"))}</th><th>${esc(t("cons"))}</th><th>${esc(t("winner"))}</th><th>${esc(t("nat"))}</th><th>${esc(t("loc"))}</th><th>${esc(t("yt"))}</th><th>${esc(t("autoScore"))}</th><th>${esc(t("yourScore"))}</th><th>${esc(t("total"))}</th><th>${esc(t("band"))}</th><th>${esc(t("holder"))}</th><th>${esc(t("lean"))}</th><th>${esc(t("conf"))}</th><th>${esc(t("reason"))}</th><th>${esc(t("updated"))}</th></tr></thead><tbody>`+
+ ks.map(no=>{const v=sh[no]||{},r=rows().find(x=>x[0]===no)||[],x=nsFor(el,no),y=ytFor(el,no),u=useOf(el,no),a=autoOf(el,no),d=k=>x&&x[k].score!=null?x[k].score:"—";return `<tr class="click" tabindex="0" data-no="${no}"><td class="n">${no}</td><td><b>${esc(r[1])}</b></td><td>${esc(r[5])}</td><td class="n">${d("national")}</td><td class="n">${d("local")}</td><td class="n">${y&&y.score!=null?y.score:"—"}</td><td class="n">${a==null?"—":a}</td><td class="n">${typeof v.o==="number"?v.o:"—"}</td><td class="n"><b>${u.src==="none"?"—":u.v}</b></td><td>${u.src==="none"?esc(t("noData")):esc(t("bandS")[band(u.v)])}</td><td>${esc(v.holder)}</td><td>${esc(v.lean)}</td><td>${esc(v.conf)}</td><td>${esc(v.reason)}</td><td>${esc(v.at||(x?x.week:y?y.date:""))}</td></tr>`}).join("")+"</tbody>";
+}
+function lbl(k){return T.hi[k]&&lang==="hi"?T.hi[k]:({holder:"Sitting member now (if changed)",lean:"Lean for next election",conf:"Confidence",reason:"One-line reason"}[k])}
+let cur=null;
+function openSeat(no){
+ const r=rows().find(x=>x[0]===no);if(!r)return;cur=no;
+ const v=S["sheet_"+el].s[no]||{holder:"",lean:"",conf:"",reason:""};
+ $("dlgTitle").textContent=`${r[1]} · ${t("next")[el]}`;
+ {const b=nowMap(el)[no];$("dlgActual").innerHTML=esc(`${t("elec")[el]} (ECI): ${r[4]} (${r[5]}) · ${t("runner")}: ${r[6]}${r[7]?" ("+r[7]+")":""} · ${t("margin")} ${fmt(r[8])}`)+(b?`<br>${esc(t("nowCol"))}: ${nowTxt(b)}`:"")}
+ $("dlgSl").innerHTML=`<label for="dOvr">${esc(t("ovrSeat"))}</label><input id="dOvr" type="number" min="0" max="100" step="1" style="width:7em" value="${typeof v.o==="number"?v.o:""}" placeholder="${esc(t("srcAuto"))}"><p class="note">${esc(t("ovrSeatNote"))}</p>`;
+ $("dHolder").value=v.holder||"";$("dLean").value=v.lean||"";$("dReason").value=v.reason||"";
+ $("dConf").innerHTML=`<option value=""></option>`+t("confs").map(c=>`<option>${esc(c)}</option>`).join("");$("dConf").value=v.conf||"";
+ dlgCalc();$("dlg").showModal();renderDlgSug();
+}
+function dlgV(){const e=$("dOvr"),x=e?e.value.trim():"",n=Number(x);return {o:x===""||!isFinite(n)?null:Math.max(0,Math.min(100,Math.round(n)))}}
+function dlgCalc(){if(cur==null||!$("dOvr"))return;const o=dlgV().o,a=autoOf(el,cur),u=o!=null?{v:o,src:"you"}:a!=null?{v:a,src:"auto"}:{v:50,src:"none"};$("dlgTotal").textContent=u.v;$("dlgBand").textContent=(u.src==="none"?t("noData"):t("bandS")[band(u.v)]+" · "+t(u.src==="you"?"srcYou":"srcAuto"))}
+
+/* ---------- tracker ---------- */
+function renderTracker(){
+ const tr=S.meta.trk2||{};
+ const stats=["UP","PB","LS"].map(e=>{const x=nowStats(e);return `<div class="card"><small>${esc(t("chg")[e])}</small><div style="font-size:28px;font-weight:800">${DATA?x.ch:"…"}</div><small>${x.held} ${esc(t("byHeld"))}${x.vac?` · ${x.vac} ${esc(t("vacN"))}`:""}</small></div>`}).join("");
+ $("trkFields").innerHTML=stats+(isOwner?[["lastUpdated","date"],["nextNote","text"]].map(([k,ty])=>`<div><label for="tk-${k}">${esc(t(k))}</label><input id="tk-${k}" type="${ty}" value="${esc(tr[k])}"></div>`).join("")+`<p class="note" style="grid-column:1/-1">${esc(t("trkNote"))}</p>`:"");
+ if(DATA){const c={};DATA.LS.forEach(r=>c[r[5]]=(c[r[5]]||0)+1);$("lsCounts").innerHTML=["BJP","INC","SP","TMC","DMK","TDP","JD(U)","JSP"].map(p=>`<span><i class="dot" style="background:${pcol(p)}"></i>${p} <b>${c[p]||0}</b></span>`).join("")}
+ if(DATA){const C=t("byCols"),out=[];
+  ["UP","PB","LS"].forEach(e=>{const prev={};DATA[e].forEach(r=>prev[r[0]]=r[5]);evs(e).forEach(b=>{const r=DATA[e].find(x=>x[0]===b[1])||[];const bef=prev[b[1]];prev[b[1]]=b[3];out.push([e,b,r,bef])})});
+  out.sort((a,b)=>b[1][0].localeCompare(a[1][0]));
+  $("byTbl").innerHTML=`<thead><tr>${C.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`+out.map(([e,b,r,bef])=>{const vac=b[3]==="VACANT";const ch=!vac&&bef!==b[3]&&bef!=="VACANT";const note=vac?(e==="LS"?t("lsVacNote"):t("vacNote")):"";
+   return `<tr${r[0]&&e===el?` class="click" tabindex="0" data-no="${r[0]}"`:""}><td>${esc(t("elec")[e])}</td><td>${esc(b[0])}</td><td><b>${esc(r[1]||b[1])}</b>${e==="LS"&&r[2]?" · "+esc(r[2]):""}</td><td>${bef==="VACANT"?esc(t("vacant")):ptag(bef)}</td><td>${vac?`<b>${esc(t("vacant"))}</b><br><small>${esc(note)}</small>`:`${esc(b[2])} ${ptag(b[3])}`}</td><td>${vac?"—":esc(ch?t("yes"):t("no2"))}</td><td><small>${esc(t("srcN")[b[4]])}</small></td></tr>`}).join("")+"</tbody>";}
+ const L=S.log.log;
+ $("logTbl").innerHTML=`<thead><tr><th>${esc(t("date"))}</th><th>${esc(t("event"))}</th><th>${esc(t("seat"))}</th><th>${esc(t("from"))}</th><th>${esc(t("to"))}</th><th>${esc(t("source"))}</th><th></th></tr></thead><tbody>`+
+ L.map((r,i)=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}<td><button type="button" data-dellog="${i}">${esc(t("remove"))}</button></td></tr>`).join("")+"</tbody>";
+}
+
+/* ---------- cadence ---------- */
+function months(){const o=[];let y=2026,m=12;while(y<2029||(y===2029&&m<=5)){o.push(`${y}-${String(m).padStart(2,"0")}`);m++;if(m>12){m=1;y++}}return o}
+function renderCadence(){
+ $("cadRules").innerHTML=t("rules").map(r=>`<li>${esc(r)}</li>`).join("");
+ const wk=S.log.weekly;
+ $("wkTbl").innerHTML=wk.length?`<thead><tr><th>${esc(t("date"))}</th><th>${esc(t("seat"))}</th><th>${esc(lang==="hi"?"क्या बदला":"What changed")}</th><th></th></tr></thead><tbody>`+wk.map((r,i)=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><button type="button" data-delwk="${i}">${esc(t("remove"))}</button></td></tr>`).join("")+"</tbody>":`<tr><td>${esc(t("none"))}</td></tr>`;
+ const M=S.monthly.m,ms=months(),nm=t("elec");
+ $("monTbl").innerHTML=`<thead><tr><th>${lang==="hi"?"महीना":"Month"}</th><th>${lang==="hi"?"टिप्पणी":"Note"}</th><th>UP</th><th>${lang==="hi"?"पंजाब":"Punjab"}</th><th>LS</th></tr></thead><tbody>`+
+ ms.map(k=>{const v=M[k]||{};return `<tr><td>${esc(new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString(lang==="hi"?"hi-IN":"en-IN",{month:"short",year:"numeric"}))}</td><td><input id="mn-${k}" data-m="${k}" data-f="note" value="${esc(v.note)}" aria-label="${k} note"></td>${["up","pb","ls"].map(f=>`<td><input id="m${f}-${k}" type="number" min="0" max="100" data-m="${k}" data-f="${f}" value="${esc(v[f])}" style="width:5.5em" aria-label="${k} ${f}"></td>`).join("")}</tr>`}).join("")+"</tbody>";
+ drawTrend();
+}
+const TC={up:"#EA580C",pb:"#0F766E",ls:"#1D4ED8"};
+function drawTrend(){
+ const svg=$("trend"),w=svg.clientWidth||600,h=220,pad=30,ms=months(),M=S.monthly.m;
+ const x=i=>pad+(w-pad-10)*i/(ms.length-1),y=v=>h-pad-(h-pad-10)*v/100;
+ let g=`<line x1="${pad}" y1="${y(50)}" x2="${w-10}" y2="${y(50)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>`;
+ [0,50,100].forEach(v=>g+=`<text x="2" y="${y(v)+4}">${v}</text>`);
+ [0,Math.floor(ms.length/2),ms.length-1].forEach(i=>g+=`<text x="${Math.min(x(i),w-60)}" y="${h-8}">${ms[i]}</text>`);
+ let any=false;
+ for(const f of ["up","pb","ls"]){const pts=ms.map((k,i)=>M[k]&&M[k][f]!==""&&M[k][f]!=null&&!isNaN(+M[k][f])?[x(i),y(+M[k][f])]:null).filter(Boolean);
+  if(pts.length){any=true;g+=`<polyline fill="none" stroke="${TC[f]}" stroke-width="2.5" points="${pts.map(p=>p.join(",")).join(" ")}"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${TC[f]}"/>`).join("")}}
+ if(!any)g+=`<text x="${w/2-120}" y="${h/2}">${esc(lang==="hi"?"अभी कोई मासिक स्कोर नहीं भरा गया":"No monthly scores entered yet")}</text>`;
+ svg.innerHTML=g;
+ $("trendLegend").innerHTML=[["up","UP"],["pb",lang==="hi"?"पंजाब":"Punjab"],["ls","LS"]].map(([f,l])=>`<span><i class="dot" style="background:${TC[f]}"></i>${l}</span>`).join("");
+}
+
+/* ---------- delimitation ---------- */
+function renderDelim(){
+ $("delimFacts").innerHTML=`<ul style="margin:0;padding-left:20px">${t("facts").map(([x,u,n])=>`<li style="margin:6px 0">${esc(x)}${u?` <a href="${esc(u)}" rel="noopener">${esc(n)}</a>`:""}</li>`).join("")}</ul>`;
+ const A=S.meta.delim.after||{};
+ $("delimTbl").innerHTML=`<tr><th></th><th>${esc(t("nowH"))}</th><th>${esc(t("ruleH"))}</th><th>${esc(t("afterH"))}</th></tr>`+t("delimRows").map((r,i)=>`<tr><td>${esc(r[0])}</td><td class="n"><b>${r[1]}</b></td><td><small>${esc(r[2])}</small></td><td><input id="da-${i}" type="number" min="0" value="${esc(A[i])}" placeholder="TBD" aria-label="${esc(r[0])}"></td></tr>`).join("");
+ const C=S.meta.delim.checks2||{};
+ $("delimChk").innerHTML=t("checks").map((c,i)=>{const v=C[i]||{};return `<div class="chk"><input type="checkbox" id="dc-${i}" ${v.done?"checked":""}><span><label for="dc-${i}" style="color:var(--ink);font-size:16px">${esc(c)}</label></span><input type="date" id="dd-${i}" value="${esc(v.date)}" aria-label="${esc(c)} date"></div>`}).join("");
+ const mp=S.meta.delim.maps||[];
+ $("mpTbl").innerHTML=mp.length?`<thead><tr><th>${esc(t("oldSeat"))}</th><th>${esc(t("newSeat"))}</th><th>${esc(t("noteL"))}</th><th></th></tr></thead><tbody>`+mp.map((r,i)=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><button type="button" data-delmp="${i}">${esc(t("remove"))}</button></td></tr>`).join("")+"</tbody>":`<tr><td>${esc(t("none"))}</td></tr>`;
+}
+
+/* ---------- suggestions ---------- */
+function renderSug(){
+ $("sgEl").innerHTML=["UP","PB","LS"].map(k=>`<option value="${k}">${esc(t("cdn")[k])}</option>`).join("");
+ const R=S.suggest.rows;
+ $("sgTbl").innerHTML=R.length?`<thead><tr><th>${esc(t("election"))}</th><th>${esc(t("cons"))}</th><th>${esc(t("cand"))}</th><th>${esc(t("partyH"))}</th><th>${esc(t("noteL"))}</th><th></th><th></th></tr></thead><tbody>`+R.map((r,i)=>`<tr><td>${esc(t("cdn")[r[0]]||r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td><span class="ptag" style="background:#64748B">USER-SUGGESTED</span></td><td><button type="button" data-delsg="${i}">${esc(t("remove"))}</button></td></tr>`).join("")+"</tbody>":`<tr><td>${esc(t("none"))}</td></tr>`;
+}
+
+/* ---------- method ---------- */
+function renderMethod(){
+ $("srcList").innerHTML=t("src").map(([s,u])=>`<li>${esc(s)}${u?` <a href="${esc(u)}" rel="noopener">${lang==="hi"?"स्रोत":"Source"}</a>`:""}</li>`).join("");
+ $("caveats").innerHTML=t("cav").map(c=>`<li>${esc(fw(c))}</li>`).join("");
+}
+
+/* ---------- pages ---------- */
+const VIEWS={actual:null,up2027:"UP",pb2027:"PB",india2029:"LS",tracker:null,method:null};
+const ROUTE={UP:"up2027",PB:"pb2027",LS:"india2029"};
+const LEGACY={results:"actual",seats:"actual",keyseats:"pred",sheet:"pred",seatpick:"pred",tracker:"tracker",cadence:"tracker",delim:"tracker",suggest:"tracker",method:"method"};
+let view="actual",pick={UP:null,PB:null,LS:null};
+function setView(){
+ let h=decodeURIComponent(location.hash.replace(/^#\/?/,"")),[v,no]=h.split("/"),anchor=null;
+ if(!(v in VIEWS)&&LEGACY[v]){anchor=v;v=LEGACY[v]==="pred"?ROUTE[el]:LEGACY[v]}
+ if(!(v in VIEWS))v="actual";
+ const prevView=view,prevEl=el;view=v;if(VIEWS[v])el=VIEWS[v];
+ const isPred=!!VIEWS[v];
+ document.querySelectorAll("[data-view]").forEach(n=>{const k=n.dataset.view;n.hidden=!(k===v||(k==="pred"&&isPred))});
+ document.querySelectorAll("nav a[data-v]").forEach(a=>{a.classList.toggle("on",a.dataset.v===v);if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ if(isPred&&no&&/^\d+$/.test(no))pick[el]=Number(no);
+ if(el!==prevEl){page=0;$("q").value="";renderSeg();renderActual();renderPred();fillFilters();renderSeats();renderKey();renderSugNews();renderSheet();renderTracker()}
+ renderPick();renderTicker();
+ if(anchor&&$(anchor))$(anchor).scrollIntoView();else if(isPred&&no)$("seatpick").scrollIntoView();else if(prevView!==v)window.scrollTo(0,0);
+}
+function areaOf(r){return el==="PB"?"":r[2]}
+function renderPick(){
+ if(!VIEWS[view])return;
+ const L=rows(),isPB=el==="PB";
+ $("pkAreaW").hidden=isPB||!DATA;$("pkAreaL").textContent=t(el==="LS"?"state":"area");
+ const cur=pick[el],cr=L.find(r=>r[0]===cur);
+ let ar=$("pkArea").dataset.el===el?$("pkArea").value:"";if(cr&&areaOf(cr)&&ar&&ar!==areaOf(cr))ar=areaOf(cr);
+ const areas=[...new Set(L.map(areaOf).filter(Boolean))].sort();
+ $("pkArea").innerHTML=`<option value="">${esc(t("pickAll"))}</option>`+areas.map(a=>`<option>${esc(a)}</option>`).join("");$("pkArea").value=areas.includes(ar)?ar:"";$("pkArea").dataset.el=el;
+ const S2=L.filter(r=>!$("pkArea").value||areaOf(r)===$("pkArea").value).slice().sort((a,b)=>a[1].localeCompare(b[1]));
+ $("pkSeat").innerHTML=`<option value="">—</option>`+S2.map(r=>`<option value="${r[0]}">${esc(r[1])}${el==="LS"&&!$("pkArea").value?" ("+esc(r[2])+")":""}</option>`).join("");
+ $("pkSeat").value=cr&&S2.includes(cr)?String(cur):"";
+ if(!cr){$("pkOut").innerHTML=`<p class="note">${esc(t("pickNone"))}</p>`;return}
+ const b=nowMap(el)[cur],u=useOf(el,cur),x=seatView(el,cur),v=S["sheet_"+el].s[cur]||{};
+ $("pkOut").innerHTML=`<div class="card seatcard"><h3>${esc(cr[1])}${cr[2]?` <small class="note">${esc(cr[2])}</small>`:""}</h3>
+ <p><b>${esc(t("lastRes"))} (${esc(t("elec")[el])}, ECI)</b>: ${esc(cr[4])} ${ptag(cr[5])} · ${esc(t("runner"))}: ${esc(cr[6])}${cr[7]?" ("+esc(cr[7])+")":""} · ${esc(t("margin"))} ${fmt(cr[8])}${b?`<br>${esc(t("nowCol"))}: ${nowTxt(b)}`:""}</p>
+ <p><b>${esc(t("posL"))}</b>: ${(()=>{const q=posOf(el,cur);return q?esc(t("bandS")[q.b])+(q.src?` <small class="note">(${esc(t(q.src==="you"?"srcYou":"srcAuto"))})</small>`:""):esc(t("noData"))})()}</p>
+ ${candHtml(el,cur)}
+ ${tkSeat(el,cur)}
+ ${seatGraph(el,cur)}
+ ${isOwner?`<details class="calc"><summary>${esc(t("calcH"))}</summary><p><b>${esc(t("scoreCol"))}</b>: ${scoreTag(u)}</p>${x?nsCard(x,false):`<p class="note">${esc(t("noDataSeat"))}</p>`}</details>`:""}
+ ${isOwner&&(v.lean||v.reason||v.holder)?`<p class="note">${[v.holder&&t("holder")+": "+v.holder,v.lean&&t("lean")+": "+v.lean,v.conf&&t("conf")+": "+v.conf,v.reason&&t("reason")+": "+v.reason].filter(Boolean).map(esc).join(" · ")}</p>`:""}
+ ${isOwner?`<div class="row" style="margin-top:8px"><button type="button" class="on" data-open="${cur}">${esc(t("pickEdit"))}</button></div>`:""}</div>`;
+}
+function goSeat(no){if(view==="actual"){location.hash=ROUTE[el]+"/"+no;return}pick[el]=no;history.replaceState(null,"","#"+ROUTE[el]+"/"+no);renderPick();$("seatpick").scrollIntoView({behavior:"smooth"})}
+function renderAll(){renderCountdowns();renderSeg();renderActual();renderPred();fillFilters();renderSeats();renderKey();renderSugNews();renderSheet();renderTracker();renderCadence();renderDelim();renderSug();renderMethod();renderPick();renderTicker()}
+
+/* ---------- events ---------- */
+$("lang-en").onclick=()=>{lang="en";applyLang()};
+$("lang-hi").onclick=()=>{lang="hi";applyLang()};
+$("elseg").onclick=e=>{const b=e.target.closest("[data-el]");if(!b)return;el=b.dataset.el;page=0;$("q").value="";renderSeg();renderActual();renderPred();fillFilters();renderSeats();renderKey();renderSugNews();renderSheet();renderTracker()};
+$("ovr").oninput=()=>{const x=$("ovr").value.trim(),n=Number(x);if(x===""||!isFinite(n))delete S.meta.sliders[el];else S.meta.sliders[el]=Math.max(0,Math.min(100,Math.round(n)));renderPred();save("meta")};
+$("wEdit").onclick=e=>{const id=e.target.id;if(id==="wReset"){saveW({...WDEF});return}if(id!=="wSave")return;const o={};for(const k of ["nat","loc","yt"]){const s2=$("w-"+k).value.trim();o[k]=s2===""?NaN:Number(s2)}const w=cleanW(o);if(!w){$("wMsg").textContent=t("wErr");return}saveW(w)};
+$("resetSl").onclick=()=>{delete S.meta.sliders[el];$("ovr").value="";renderPred();save("meta")};
+$("ranges").onchange=e=>{const m=e.target.id.match(/^rg-(\d)-(\d)$/);if(!m)return;S.meta.myRanges=S.meta.myRanges||{};const R=S.meta.myRanges[el]||[[],[],[]];R[+m[1]]=R[+m[1]]||[];R[+m[1]][+m[2]]=e.target.value===""?"":Number(e.target.value);S.meta.myRanges[el]=R;save("meta")};
+$("spp").oninput=e=>{const v=Number(e.target.value);if(e.target.value===""||isNaN(v)||v<0)return;S.meta.spp=S.meta.spp||{};S.meta.spp[el]=Math.min(5,v);renderPred();save("meta")};
+$("kst").onchange=()=>renderKey();
+["q","fp","fr"].forEach(id=>$(id).addEventListener("input",()=>{page=0;renderSeats()}));
+$("prev").onclick=()=>{page--;renderSeats()};$("next").onclick=()=>{page++;renderSeats()};
+$("seatTbl").onclick=e=>{const s=e.target.closest("[data-sort]");if(s){const k=s.dataset.sort;sortD=sortK===k?-sortD:1;sortK=k;renderSeats();return}};
+document.addEventListener("click",e=>{const tr=e.target.closest("tr.click");if(tr&&!e.target.closest("button,input,a"))goSeat(Number(tr.dataset.no));const o=e.target.closest("[data-open]");if(o&&isOwner)openSeat(Number(o.dataset.open));});
+$("pkArea").onchange=()=>{renderPick()};
+$("grSeg").onclick=e=>{const b=e.target.closest("[data-gran]");if(!b)return;gran=b.dataset.gran;renderTrend();renderPick()};
+$("tkAll").onclick=()=>{const h=!$("tkList").hidden;$("tkList").hidden=h;$("tkAll").setAttribute("aria-expanded",String(!h))};
+$("tkPause").onclick=()=>{const p=$("tickerSec").classList.toggle("paused");$("tkPause").setAttribute("aria-pressed",String(p))};
+$("pkSeat").onchange=()=>{const n=Number($("pkSeat").value);if(!n){pick[el]=null;history.replaceState(null,"","#"+ROUTE[el]);renderPick();return}pick[el]=n;history.replaceState(null,"","#"+ROUTE[el]+"/"+n);renderPick()};
+window.addEventListener("hashchange",setView);
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches&&e.target.matches("tr.click"))goSeat(Number(e.target.dataset.no))});
+$("dlgSl").oninput=dlgCalc;
+function afterSeat(){$("dlg").close();renderPick();renderPred();renderSeats();renderKey();renderSugNews();renderSheet()}
+$("dSave").onclick=()=>{const o=dlgV().o,v={holder:$("dHolder").value.trim(),lean:$("dLean").value.trim(),conf:$("dConf").value,reason:$("dReason").value.trim(),at:new Date().toLocaleDateString("en-CA")};if(o!=null)v.o=o;
+ if(o==null&&!v.holder&&!v.lean&&!v.conf&&!v.reason)delete S["sheet_"+el].s[cur];else S["sheet_"+el].s[cur]=v;save("sheet_"+el);afterSeat()};
+$("dClear").onclick=()=>{delete S["sheet_"+el].s[cur];save("sheet_"+el);afterSeat()};
+$("copyCsv").onclick=()=>{const sh=S["sheet_"+el].s;const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ const lines=[["no","seat","winner_actual","party_actual","national_news","local_news","youtube","automatic_score","news_week","your_score","score_used","band","sitting_member","party_now_after_byelections","lean","confidence","reason","updated"].join(",")].concat(sheetNos().map(no=>{const v=sh[no]||{},r=rows().find(x=>x[0]===no)||[],x=nsFor(el,no),y=ytFor(el,no),u=useOf(el,no),a=autoOf(el,no);const b=nowMap(el)[no];return [no,r[1],r[4],r[5],x?x.national.score:"",x?x.local.score:"",y?y.score:"",a,x?x.week:"",v.o,u.src==="none"?"":u.v,u.src==="none"?"":D.en.bandS[band(u.v)],v.holder,b?(b[3]==="VACANT"?"vacant":b[3]):r[5],v.lean,v.conf,v.reason,v.at].map(q).join(",")}));
+ navigator.clipboard.writeText(lines.join("\n")).then(()=>$("copyMsg").textContent=t("copied"),()=>$("copyMsg").textContent=t("copyFail"))};
+$("trkFields").onchange=e=>{if(!e.target.id.startsWith("tk-"))return;const k=e.target.id.replace("tk-","");S.meta.trk2=S.meta.trk2||{};S.meta.trk2[k]=e.target.value;save("meta")};
+$("lgAdd").onclick=()=>{const r=["lgDate","lgWhat","lgSeat","lgFrom","lgTo","lgSrc"].map(i=>$(i).value.trim());if(!r[1])return;S.log.log.push(r);["lgDate","lgWhat","lgSeat","lgFrom","lgTo","lgSrc"].forEach(i=>$(i).value="");save("log");renderTracker()};
+$("logTbl").onclick=e=>{const b=e.target.closest("[data-dellog]");if(!b)return;S.log.log.splice(+b.dataset.dellog,1);save("log");renderTracker()};
+$("wkAdd").onclick=()=>{const r=["wkDate","wkSeat","wkNote"].map(i=>$(i).value.trim());if(!r[2])return;S.log.weekly.unshift(r);["wkSeat","wkNote"].forEach(i=>$(i).value="");save("log");renderCadence()};
+$("wkTbl").onclick=e=>{const b=e.target.closest("[data-delwk]");if(!b)return;S.log.weekly.splice(+b.dataset.delwk,1);save("log");renderCadence()};
+$("monTbl").onchange=e=>{const k=e.target.dataset.m,f=e.target.dataset.f;if(!k)return;S.monthly.m[k]=S.monthly.m[k]||{};S.monthly.m[k][f]=f==="note"?e.target.value:(e.target.value===""?"":Math.max(0,Math.min(100,Number(e.target.value))));save("monthly");drawTrend()};
+$("delimTbl").onchange=e=>{const m=e.target.id.match(/^da-(\d+)$/);if(!m)return;S.meta.delim.after=S.meta.delim.after||{};S.meta.delim.after[m[1]]=e.target.value;save("meta")};
+$("delimChk").onchange=e=>{const m=e.target.id.match(/^d[cd]-(\d+)$/);if(!m)return;const i=m[1];S.meta.delim.checks2=S.meta.delim.checks2||{};const v=S.meta.delim.checks2[i]||{};if(e.target.type==="checkbox")v.done=e.target.checked;else v.date=e.target.value;S.meta.delim.checks2[i]=v;save("meta")};
+$("mpAdd").onclick=()=>{const r=["mpOld","mpNew","mpNote"].map(i=>$(i).value.trim());if(!r[0]&&!r[1])return;S.meta.delim.maps=S.meta.delim.maps||[];S.meta.delim.maps.push(r);["mpOld","mpNew","mpNote"].forEach(i=>$(i).value="");save("meta");renderDelim()};
+$("mpTbl").onclick=e=>{const b=e.target.closest("[data-delmp]");if(!b)return;S.meta.delim.maps.splice(+b.dataset.delmp,1);save("meta");renderDelim()};
+$("sgAdd").onclick=()=>{const r=["sgEl","sgSeat","sgName","sgParty","sgNote"].map(i=>$(i).value.trim());if(!r[2])return;S.suggest.rows.push(r);["sgSeat","sgName","sgParty","sgNote"].forEach(i=>$(i).value="");save("suggest");renderSug()};
+$("sgTbl").onclick=e=>{const b=e.target.closest("[data-delsg]");if(!b)return;S.suggest.rows.splice(+b.dataset.delsg,1);save("suggest");renderSug()};
+const ro=new ResizeObserver(()=>drawTrend());ro.observe($("trend"));
+
+/* ---------- boot ---------- */
+try{const l=localStorage.getItem(LSK+"lang");if(l==="hi"||l==="en")lang=l}catch(e){}
+loadLocal();
+setView();
+applyLang();
+fetch("seats.json").then(r=>r.json()).then(d=>{DATA=d;renderAll();return fetch("public.json").then(r=>r.ok?r.json():null).then(applyPublic,()=>{})}).catch(()=>{$("actSource").textContent="Seat data could not load. Reload the page."});
+(async()=>{
+ const timer=setTimeout(()=>setState(false),10000);
+ try{
+  try{const u=await window.claude?.use?.("user");isOwner=!!((await u?.isOwner?.())??false)}catch(e){isOwner=false}
+  document.body.classList.toggle("isowner",isOwner);
+  db=await window.claude?.use?.("db");
+  if(!db){clearTimeout(timer);setState(false);renderAll();return}
+  if(isOwner)for(const k in DEF){const snap=await db.doc("tracker/"+k).get();if(snap.exists){S[k]={...JSON.parse(JSON.stringify(DEF[k])),...snap.data()}}}
+  migrate();
+  clearTimeout(timer);setState(isOwner);renderAll();watchSug();
+ }catch(e){clearTimeout(timer);db=null;setState(false);renderAll()}
+})();
+}
+</script>
+</body>
+</html>
