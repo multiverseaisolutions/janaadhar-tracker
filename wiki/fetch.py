@@ -34,28 +34,41 @@ HINDI_STATES = {"uttar pradesh", "bihar", "madhya pradesh", "rajasthan", "haryan
 calls = 0
 
 
-def get(url, tries=3):
+PAUSE = float(os.environ.get("PAUSE", "1.0"))  # seconds between requests; Wikimedia limits busy clients
+
+
+class Fail(Exception):
+    pass
+
+
+def get(url, tries=5):
     global calls
     for i in range(tries):
         calls += 1
+        time.sleep(PAUSE)  # one request at a time, gently
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
-                return json.load(r)
+                try:
+                    return json.load(r)
+                except ValueError:
+                    raise Fail("bad JSON")
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
             if e.code in (429, 500, 502, 503, 504) and i < tries - 1:
-                time.sleep(3 * (i + 1))
+                try:
+                    wait = int(e.headers.get("Retry-After") or 0)
+                except ValueError:
+                    wait = 0
+                time.sleep(min(120, max(wait, 10 * 2 ** i)))
                 continue
-            raise
-        except urllib.error.URLError:
+            raise Fail(f"HTTP {e.code}")
+        except (urllib.error.URLError, TimeoutError) as e:
             if i < tries - 1:
-                time.sleep(3 * (i + 1))
+                time.sleep(10 * (i + 1))
                 continue
-            raise
-        finally:
-            time.sleep(0.1)  # one request at a time, gently
+            raise Fail(type(e).__name__)
 
 
 def mw(lang, **params):
@@ -226,6 +239,11 @@ def main():
                    "up: at least 1.3x; down: 0.7x or less; low: under 50 views in 28 days",
            "seats": {}}
     problems = []
+    try:  # yesterday's file, so a seat whose fetch fails keeps its last numbers instead of showing zero
+        prev = {f"{el}-{r['seatNo']}": r for el, rows in json.load(open(OUT, encoding="utf-8")).get("seats", {}).items()
+                for r in rows}
+    except (OSError, ValueError, AttributeError, KeyError, TypeError):
+        prev = {}
     for el in ("UP", "PB", "LS"):
         rows = []
         for s in seats.get(el, []):
@@ -250,7 +268,7 @@ def main():
                     if "other" not in c:
                         c["other"] = {role: langlinks(c.get(role), langs) for role in ("seat", "member")}
                 except Exception as e:  # keep going; one seat's lookup must not stop the run
-                    problems.append(f"{key} lookup: {type(e).__name__}")
+                    problems.append(f"{key} lookup: {e if isinstance(e, Fail) else type(e).__name__}")
                 cache[key] = c
             pages = []
             for role in ("seat", "member"):
@@ -264,11 +282,16 @@ def main():
                 try:
                     v = views(lg, tt, start, end)
                 except Exception as e:
-                    problems.append(f"{key} views {lg}: {type(e).__name__}")
+                    problems.append(f"{key} views {lg}: {e if isinstance(e, Fail) else type(e).__name__}")
                     continue
                 daily = [a + b for a, b in zip(daily, v)]
                 prow.append({"lang": lg, "role": role, "title": tt,
                              "v7": sum(v[-RECENT:]), "v28": sum(v)})
+            if pages and not prow and prev.get(key, {}).get("pages"):
+                old = dict(prev[key])
+                old["stale"] = True
+                rows.append(old)
+                continue
             v7, v28 = sum(daily[-RECENT:]), sum(daily)
             base = sum(daily[:-RECENT]) / (DAYS - RECENT)
             rows.append({"seatNo": s["seatNo"], "seat": s["seat"], "state": st,
