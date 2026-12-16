@@ -188,9 +188,9 @@
   }
  },
  "LS-518": {
-  "seat": null,
+  "seat": "Mahabubnagar Lok Sabha constituency",
   "seatFor": "Mahbubnagar",
-  "member": null,
+  "member": "D. K. Aruna",
   "memberFor": "Aruna. D. K",
   "other": {
    "seat": {},
@@ -198,13 +198,17 @@
   }
  },
  "LS-526": {
-  "seat": null,
+  "seat": "Chandigarh Lok Sabha constituency",
   "seatFor": "Chandigarh",
-  "member": null,
+  "member": "Manish Tewari",
   "memberFor": "Manish Tewari",
   "other": {
-   "seat": {},
-   "member": {}
+   "seat": {
+    "hi": "चंडीगढ़ लोक सभा निर्वाचन क्षेत्र"
+   },
+   "member": {
+    "hi": "मनीष तिवारी"
+   }
   }
  },
  "LS-527": {
@@ -218,9 +222,9 @@
   }
  },
  "LS-536": {
-  "seat": null,
+  "seat": "Lakshadweep Lok Sabha constituency",
   "seatFor": "Lakshadweep",
-  "member": null,
+  "member": "Muhammed Hamdulla Sayeed",
   "memberFor": "Muhammed Hamdullah Sayeed",
   "other": {
    "seat": {},
