@@ -2,7 +2,7 @@
 
 Runs in GitHub Actions with the YOUTUBE_API_KEY repo secret. For each key seat in
 youtube/seats.json it does one YouTube search (100 quota units), one stats lookup
-(1 unit) and top comments for up to 5 of the most-commented videos (1 unit each).
+(1 unit) and top comments for up to 5 videos, those naming the seat first (1 unit each).
 A full run is about 6,400 of the free 10,000 units a day. It writes youtube/data.json.
 It never prints the key. Scoring is done later by the daily Claude run.
 """
@@ -17,7 +17,7 @@ import urllib.request
 API = "https://www.googleapis.com/youtube/v3/"
 KEY = os.environ.get("YOUTUBE_API_KEY", "")
 LIMIT = int(os.environ.get("SEAT_LIMIT", "0") or 0)  # seats per election, 0 = all
-OUT = "youtube/data.json"
+OUT = os.environ.get("OUT_FILE") or "youtube/data.json"  # push tests write youtube/test.json
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 units = 0
 
@@ -73,7 +73,9 @@ def seat(q, since, names=()):
     named = lambda x: any(n in (x["t"] + " " + x["d"]).lower() for n in low)
     vids.sort(key=lambda x: (not named(x), -x["v"]))
     vids = vids[:15]
-    for x in sorted([x for x in vids if x["cc"] >= 3], key=lambda x: -x["cc"])[:5]:
+    # Comments: up to 5 videos with 3+ comments, videos that name the seat first, then by comment count,
+    # so a popular off-topic video does not take a comment slot from a video about the seat.
+    for x in sorted([x for x in vids if x["cc"] >= 3], key=lambda x: (not named(x), -x["cc"]))[:5]:
         try:
             c = call("commentThreads", 1, part="snippet", videoId=x["u"].split("=")[-1],
                      order="relevance", maxResults=50, textFormat="plainText")

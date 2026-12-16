@@ -1,7 +1,7 @@
 name: Daily YouTube fetch
 
 # Runs every morning at 05:47 IST, well before the 7:41 IST tracker update.
-# A push that changes this file or the seat list runs a small test (1 seat per election).
+# A push that changes this file or the seat list runs a small test (1 seat per election) into youtube/test.json.
 on:
   schedule:
     - cron: "17 0 * * *"
@@ -34,12 +34,14 @@ jobs:
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           SEAT_LIMIT: ${{ github.event_name == 'push' && '1' || inputs.seat_limit || '0' }}
+          # A push test writes youtube/test.json, so it never replaces the day's full data.json.
+          OUT_FILE: ${{ github.event_name == 'push' && 'youtube/test.json' || 'youtube/data.json' }}
         run: python3 youtube/fetch.py
       - name: Save the data file
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add youtube/data.json
+          git add youtube/data.json youtube/test.json 2>/dev/null || git add youtube/data.json
           git diff --cached --quiet && exit 0
           git commit -m "YouTube data $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin main && exit 0; sleep 5; done
