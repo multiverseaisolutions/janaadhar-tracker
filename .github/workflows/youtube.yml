@@ -42,7 +42,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add youtube/data.json
-          for f in youtube/test.json youtube/collection-log.csv youtube/raw; do [ -e "$f" ] && git add -A "$f"; done
+          for f in youtube/test.json; do [ -e "$f" ] && git add -A "$f"; done
           git diff --cached --quiet && exit 0
           git commit -m "YouTube data $(date -u +%F)"
           for i in 1 2 3; do git pull --rebase -q origin main && git push origin main && exit 0; sleep 5; done
