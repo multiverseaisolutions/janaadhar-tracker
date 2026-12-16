@@ -1,0 +1,248 @@
+{
+ "note": "Wikipedia pages the attention job picked for each key seat. seat = constituency page, member = sitting member's page, other = the same pages in Hindi (hi) or Punjabi (pa). To fix one, edit it and add \"manual\": true so the job leaves it alone. null = not found.",
+ "LS-170": {
+  "seat": "Attingal Lok Sabha constituency",
+  "seatFor": "Attingal",
+  "member": "Adoor Prakash",
+  "memberFor": "Adoor Prakash",
+  "other": {
+   "seat": {},
+   "member": {}
+  }
+ },
+ "LS-202": {},
+ "LS-227": {
+  "seat": "Mumbai North West Lok Sabha constituency",
+  "seatFor": "Mumbai North West",
+  "member": null,
+  "memberFor": "Ravindra Dattaram Walker",
+  "other": {
+   "seat": {},
+   "member": {}
+  }
+ },
+ "LS-262": {
+  "seat": "Jajpur Lok Sabha constituency",
+  "seatFor": "Jajpur"
+ },
+ "LS-285": {},
+ "LS-294": {},
+ "LS-348": {
+  "seat": "Virudhunagar Lok Sabha constituency",
+  "seatFor": "VIRUDHUNAGAR"
+ },
+ "LS-384": {},
+ "LS-395": {
+  "seat": "Farrukhabad Lok Sabha constituency",
+  "seatFor": "Farrukhabad",
+  "member": "Mukesh Rajput",
+  "memberFor": "Mukesh Rajput",
+  "other": {
+   "seat": {
+    "hi": "फरुखाबाद लोक सभा निर्वाचन क्षेत्र"
+   },
+   "member": {
+    "hi": "मुकेश राजपूत"
+   }
+  }
+ },
+ "LS-402": {},
+ "LS-406": {
+  "seat": "Phulpur Lok Sabha constituency",
+  "seatFor": "Phulpur",
+  "member": "Praveen Patel",
+  "memberFor": "Praveen Patel",
+  "other": {
+   "seat": {
+    "hi": "फूलपुर लोक सभा निर्वाचन क्षेत्र"
+   },
+   "member": {}
+  }
+ },
+ "LS-422": {},
+ "LS-426": {},
+ "LS-464": {
+  "seat": "Arambagh Lok Sabha constituency",
+  "seatFor": "Arambag"
+ },
+ "LS-472": {},
+ "LS-488": {},
+ "LS-518": {},
+ "LS-526": {},
+ "LS-527": {
+  "seat": "Daman and Diu Lok Sabha constituency",
+  "seatFor": "Daman & Diu",
+  "member": "Umeshbhai Patel",
+  "memberFor": "Patel Umeshbhai Babubhai",
+  "other": {
+   "seat": {},
+   "member": {}
+  }
+ },
+ "LS-536": {
+  "seat": null,
+  "seatFor": "Lakshadweep",
+  "member": null,
+  "memberFor": "Muhammed Hamdullah Sayeed",
+  "other": {
+   "seat": {},
+   "member": {}
+  }
+ },
+ "PB-1": {},
+ "PB-10": {},
+ "PB-12": {},
+ "PB-2": {},
+ "PB-29": {},
+ "PB-31": {},
+ "PB-33": {},
+ "PB-34": {
+  "seat": "Jalandhar West Assembly constituency",
+  "seatFor": "Jalandhar West"
+ },
+ "PB-35": {
+  "seat": "Jalandhar Central Assembly constituency",
+  "seatFor": "Jalandhar Central",
+  "member": "Raman Arora",
+  "memberFor": "Raman Arora"
+ },
+ "PB-38": {},
+ "PB-39": {
+  "seat": "Mukerian Assembly constituency",
+  "seatFor": "Mukerian"
+ },
+ "PB-41": {
+  "seat": "Urmar Assembly constituency",
+  "seatFor": "Urmar",
+  "member": "Jasvir Singh Raja Gill",
+  "memberFor": "Jasvir Singh Raja Gill",
+  "other": {
+   "seat": {
+    "pa": "ਉੜਮੁੜ ਵਿਧਾਨ ਸਭਾ ਹਲਕਾ"
+   },
+   "member": {
+    "pa": "ਜਸਵੀਰ ਸਿੰਘ ਰਾਜਾ ਗਿੱਲ"
+   }
+  }
+ },
+ "PB-45": {},
+ "PB-46": {
+  "seat": "Banga Assembly constituency",
+  "seatFor": "Banga"
+ },
+ "PB-47": {},
+ "PB-48": {},
+ "PB-5": {},
+ "PB-63": {
+  "seat": "Ludhiana Central Assembly constituency",
+  "seatFor": "Ludhiana Central",
+  "member": "Ashok Parashar Pappi",
+  "memberFor": "Ashok Parashar (Pappi)",
+  "other": {
+   "seat": {
+    "pa": "ਲੁਧਿਆਣਾ ਕੇਂਦਰੀ ਵਿਧਾਨ ਸਭਾ ਹਲਕਾ"
+   },
+   "member": {
+    "pa": "ਅਸ਼ੋਕ ਪਰਾਸ਼ਰ ਪੱਪੀ"
+   }
+  }
+ },
+ "PB-81": {},
+ "PB-84": {
+  "seat": "Gidderbaha Assembly constituency",
+  "seatFor": "Gidderbaha",
+  "member": "Hardeep Singh Dhillon",
+  "memberFor": "Hardeep Singh Dimpy Dhillon",
+  "other": {
+   "seat": {
+    "pa": "ਗਿੱਦੜਬਾਹਾ ਵਿਧਾਨ ਸਭਾ ਹਲਕਾ"
+   },
+   "member": {}
+  }
+ },
+ "UP-131": {
+  "seat": "Katra Assembly constituency",
+  "seatFor": "Katra",
+  "member": "Veer Vikram Singh",
+  "memberFor": "Veer Vikram Singh",
+  "other": {
+   "seat": {
+    "hi": "कटरा विधानसभा"
+   },
+   "member": {}
+  }
+ },
+ "UP-187": {},
+ "UP-188": {
+  "seat": "Sultanpur Assembly constituency",
+  "seatFor": "Sultanpur",
+  "member": "Vinod Singh (Sultanpur politician)",
+  "memberFor": "Vinod Singh"
+ },
+ "UP-196": {},
+ "UP-2": {},
+ "UP-20": {
+  "seat": "Dhampur Assembly constituency",
+  "seatFor": "Dhampur",
+  "member": "Ashok Kumar Rana",
+  "memberFor": "Ashok Kumar Rana",
+  "other": {
+   "seat": {},
+   "member": {}
+  }
+ },
+ "UP-203": {
+  "seat": "Dibiyapur Assembly constituency",
+  "seatFor": "Dibiyapur"
+ },
+ "UP-21": {
+  "seat": "Nehtaur Assembly constituency",
+  "seatFor": "Nehtaur",
+  "member": "Om Kumar",
+  "memberFor": "Omkumar",
+  "other": {
+   "seat": {},
+   "member": {
+    "hi": "ओम कुमार"
+   }
+  }
+ },
+ "UP-23": {},
+ "UP-237": {},
+ "UP-266": {
+  "seat": "Kursi Assembly constituency",
+  "seatFor": "Kursi",
+  "member": "Sakendra Pratap Verma",
+  "memberFor": "Sakendra Pratap"
+ },
+ "UP-267": {
+  "seat": "Ram Nagar, Uttar Pradesh Assembly constituency",
+  "seatFor": "Ram Nagar"
+ },
+ "UP-28": {},
+ "UP-306": {},
+ "UP-315": {
+  "seat": "Pharenda Assembly constituency",
+  "seatFor": "Pharenda",
+  "member": "Virendra Chaudhary",
+  "memberFor": "Virendra Chaudhary",
+  "other": {
+   "seat": {},
+   "member": {}
+  }
+ },
+ "UP-36": {},
+ "UP-365": {},
+ "UP-370": {},
+ "UP-51": {},
+ "UP-96": {
+  "seat": "Jasrana Assembly constituency",
+  "seatFor": "Jasrana",
+  "member": "Sachin Yadav (Uttar Pradesh politician)",
+  "memberFor": "Sachin Yadav",
+  "other": {
+   "seat": {},
+   "member": {}
+  }
+ }
+}
