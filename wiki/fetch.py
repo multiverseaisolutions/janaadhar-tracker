@@ -34,6 +34,8 @@ HINDI_STATES = {"uttar pradesh", "bihar", "madhya pradesh", "rajasthan", "haryan
 calls = 0
 
 
+T0 = time.monotonic()
+BUDGET = float(os.environ.get("BUDGET_MIN", "30")) * 60  # stop new lookups after this, then save what we have
 PAUSE = float(os.environ.get("PAUSE", "1.0"))  # seconds between requests; Wikimedia limits busy clients
 
 
@@ -61,7 +63,7 @@ def get(url, tries=5):
                     wait = int(e.headers.get("Retry-After") or 0)
                 except ValueError:
                     wait = 0
-                time.sleep(min(120, max(wait, 10 * 2 ** i)))
+                time.sleep(min(90, max(wait, 10 * 2 ** i)))
                 continue
             raise Fail(f"HTTP {e.code}")
         except (urllib.error.URLError, TimeoutError) as e:
@@ -117,8 +119,11 @@ def page_info(titles):
     return out
 
 
-def state_ok(info, state, el):
+def state_ok(info, state, el, seat=""):
     st = " ".join(norm(state))
+    if seat and set(norm(seat_name(seat))) <= set(st.split()):
+        # A seat that is the whole territory (Chandigarh, Lakshadweep): any constituency category will do.
+        return any("constituenc" in c for c in info["cats"])
     # Words that name the state on their own ("pradesh" alone would also match Himachal or Madhya Pradesh).
     words = [w for w in st.split() if len(w) > 3 and w not in {"pradesh", "nagar", "haveli"}]
     kind = "lok" if el == "LS" else "assembly"
@@ -138,14 +143,14 @@ def find_constituency(seat, state, el):
     kind = "Lok Sabha constituency" if el == "LS" else "Assembly constituency"
     name = seat_name(seat)
     guesses = [f"{name} {kind}", f"{name}, {state} {kind}", f"{name} ({state} {kind})",
-               f"{name.replace(' ', '')} {kind}"]
+               f"{name} ({kind})", f"{name.replace(' ', '')} {kind}"]
     info = page_info(guesses)
     low = [g.lower() for g in guesses]
     # Exact guesses first, in our order of preference, then pages a guess redirected to.
     order = [t for g in low for t in info if t.lower() == g] + [t for t in info if t.lower() not in low]
     for title in order:
         i = info[title]
-        if not i["disamb"] and state_ok(i, state, el):
+        if not i["disamb"] and state_ok(i, state, el, seat):
             return title
     # Fall back to a search, checking the state from the page's categories.
     r = mw("en", action="query", list="search", srnamespace="0", srlimit="10",
@@ -157,7 +162,7 @@ def find_constituency(seat, state, el):
         info = page_info(hits[:5])
         for h in hits[:5]:
             i = info.get(h)
-            if i and not i["disamb"] and state_ok(i, state, el):
+            if i and not i["disamb"] and state_ok(i, state, el, seat):
                 return h
     return None
 
@@ -255,7 +260,10 @@ def main():
                 langs.append("pa")
             if st.lower() in HINDI_STATES:
                 langs.append("hi")
-            if not c.get("manual"):
+            late = time.monotonic() - T0 > BUDGET
+            if late and not c:
+                problems.append(f"{key} skipped: out of time")
+            if not c.get("manual") and not late:
                 try:
                     if not c.get("seat") or c.get("seatFor") != s["seat"]:
                         c["seat"] = find_constituency(s["seat"], st, el)
@@ -279,6 +287,9 @@ def main():
             daily = [0] * DAYS
             prow = []
             for lg, role, tt in pages:
+                if time.monotonic() - T0 > BUDGET + 600:
+                    problems.append(f"{key} views: out of time")
+                    break
                 try:
                     v = views(lg, tt, start, end)
                 except Exception as e:

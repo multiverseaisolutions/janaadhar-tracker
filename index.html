@@ -278,6 +278,14 @@ nav a{padding:6px 9px;font-size:14px}
  </details>
 </div></section>
 
+<section class="band" id="attnSec" data-view="pred"><div class="wrap">
+ <span class="tag" style="background:var(--mut);color:#fff" data-t="attnTag">ATTENTION</span>
+ <h2 data-t="attnH">Attention: Wikipedia page views</h2>
+ <p class="note" data-t="attnNote">How many people looked up each key seat on Wikipedia: the constituency's page and its sitting member's page, in English plus Hindi or Punjabi where a page exists. This shows attention, not support. A spike can follow a scandal as easily as good news, so it is not used in the prediction.</p>
+ <div class="scroll"><table class="stack" id="attnTbl"></table></div>
+ <p class="note" id="attnMeta"></p>
+</div></section>
+
 <section class="band owneronly" id="sheet" data-view="pred"><div class="wrap">
  <span class="tag" style="background:var(--pred);color:#fff" data-t="predTag2">PREDICTION</span>
  <h2 data-t="sheetH">Perception sheet</h2>
@@ -404,7 +412,7 @@ nav a{padding:6px 9px;font-size:14px}
 {
 const T={
 en:{},
-hi:{title:"जनआधार 2024–2029 ट्रैकर",subtitle:"आधिकारिक नतीजे अनुमान से अलग रखे गए हैं। नीला = जो हुआ। लाल = अनुमान।",saveLoading:"सहेजी गई एंट्री लोड हो रही हैं…",
+hi:{attnTag:"ध्यान",attnH:"ध्यान: Wikipedia पेज व्यू",attnNote:"हर मुख्य सीट को Wikipedia पर कितने लोगों ने देखा: क्षेत्र का पेज और मौजूदा सदस्य का पेज, अंग्रेज़ी में और जहाँ हो वहाँ हिंदी या पंजाबी में। यह ध्यान दिखाता है, समर्थन नहीं। उछाल किसी विवाद से भी आ सकता है और अच्छी खबर से भी, इसलिए इसे अनुमान में नहीं जोड़ा जाता।",attnSeat:"सीट",attnMem:"मौजूदा सदस्य",attn7:"व्यू, पिछले 7 दिन",attnVs:"उससे पहले के 3 हफ़्तों की तुलना में",attnTr:"पिछले 28 दिन",attnSig:"संकेत",attnF:{spike:"उछाल",up:"बढ़त",down:"गिरावट",steady:"स्थिर",low:"व्यू बहुत कम",none:"पेज नहीं मिला"},attnNone:"अभी Wikipedia आंकड़े नहीं हैं। ये पहली रोज़ाना फ़ेच के बाद आएँगे।",attnMeta:"स्रोत: Wikimedia पेज व्यू, लोगों के (बॉट नहीं), {s} से {e} तक। उछाल का मतलब है कि पिछले 7 दिनों का रोज़ का औसत उससे पहले के 3 हफ़्तों के औसत का कम से कम दोगुना है। सिर्फ़ व्यू की गिनती रखी जाती है, कोई टेक्स्ट नहीं।",attnPages:"पेज",title:"जनआधार 2024–2029 ट्रैकर",subtitle:"आधिकारिक नतीजे अनुमान से अलग रखे गए हैं। नीला = जो हुआ। लाल = अनुमान।",saveLoading:"सहेजी गई एंट्री लोड हो रही हैं…",
 navResults:"नतीजे और अनुमान",navSeats:"सीट तालिका",navKey:"मुख्य सीटें",navSheet:"धारणा शीट",navTracker:"ट्रैकर और लॉग",navCadence:"अपडेट नियम",navDelim:"परिसीमन",navSuggest:"सुझाव",navMethod:"तरीका और स्रोत",
 actualTag:"वास्तविक · ECI परिणाम",predTag:"अनुमान · खबरों के स्कोर से परिदृश्य",ownerNote:"हिसाब, न्यूज़ स्कोर और आपके अपने नोट सिर्फ़ आपको दिखते हैं। जिन्हें आप यह पेज भेजेंगे, उन्हें अनुमानित कुल सीटें, सीटों की स्थिति, उम्मीदवार और न्यूज़ टिकर दिखेंगे। हर बार जब आप पेज खोलेंगे, उनका दृश्य अपडेट होगा।",grH:"अनुमान में बदलाव",grCap2:"चुनाव का संयुक्त न्यूज़ स्कोर (0 से 100)। यह सिर्फ़ आपको दिखता है।",grSeatTip:"किसी एक सीट का ग्राफ़ देखने के लिए उसे \"निर्वाचन क्षेत्र खोजें\" में चुनें।",tickerL:"खबरें",tickerAll:"सभी",tkPause:"रोकें",calcH:"गणना दिखाएँ",calcNews:"इसके पीछे के न्यूज़ और YouTube स्कोर दिखाएँ",calcSheet:"अंकों वाली शीट दिखाएँ",ovrL:"इस चुनाव के लिए आपका अपना स्कोर (वैकल्पिक, 0 से 100)",predWarn:"यह आखिरी वास्तविक ECI नतीजे से शुरू होता है। स्कोर मुख्य सीटों के रोज़ के न्यूज़ और YouTube स्कोर से अपने-आप बनता है, और 50 पर वही नतीजा बिना बदलाव दिखता है। फिर सीटें सीधे गणित से खिसकती हैं। यह परिदृश्य देखने का तरीका है, पूर्वानुमान नहीं, और भार जाँचे नहीं गए हैं।",sppL:"प्रति अंक सीटें (बदल सकते हैं)",
 scoreLbl:"कुल स्कोर",scoreHow:"बदलाव = (स्कोर − 50) × प्रति अंक सीटें",resetSl:"अपने-आप वाला स्कोर इस्तेमाल करें",rangesH:"आपकी सीट सीमा (वैकल्पिक)",
@@ -551,7 +559,7 @@ const fmt=n=>n==null?"—":Number(n).toLocaleString("en-IN");
 let lang="en",el="UP",DATA=null,page=0,sortK="no",sortD=1;
 const S=JSON.parse(JSON.stringify(DEF));
 let db=null,dbOK=false;
-const EN={date:"Date",event:"Event",seat:"Seat(s)",from:"Before",to:"After",source:"Source",holder:"Sitting member now (if changed)",lean:"Lean for next election",conf:"Confidence",reason:"One-line reason",oldSeat:"Old seat",newSeat:"New seat",noteL:"Note / source",election:"Election",cand:"Candidate"};
+const EN={attnTag:"ATTENTION",attnH:"Attention: Wikipedia page views",attnSeat:"Seat",attnMem:"Sitting member",attn7:"Views, last 7 days",attnVs:"Compared with the 3 weeks before",attnTr:"Last 28 days",attnSig:"Signal",attnF:{spike:"Spike",up:"Rising",down:"Falling",steady:"Steady",low:"Too few views to read",none:"No page found"},attnNone:"No Wikipedia data yet. It arrives after the first daily fetch.",attnMeta:"Source: Wikimedia page views by people (not bots), {s} to {e}. Spike means the last 7 days' daily average is at least twice that of the 3 weeks before. Only view counts are kept, no text.",attnPages:"pages",date:"Date",event:"Event",seat:"Seat(s)",from:"Before",to:"After",source:"Source",holder:"Sitting member now (if changed)",lean:"Lean for next election",conf:"Confidence",reason:"One-line reason",oldSeat:"Old seat",newSeat:"New seat",noteL:"Note / source",election:"Election",cand:"Candidate"};
 const t=k=>D[lang][k]??(lang==="hi"?T.hi[k]:undefined)??EN[k]??k;
 
 /* ---------- storage ---------- */
@@ -1004,7 +1012,7 @@ function renderPick(){
  ${isOwner?`<div class="row" style="margin-top:8px"><button type="button" class="on" data-open="${cur}">${esc(t("pickEdit"))}</button></div>`:""}</div>`;
 }
 function goSeat(no){if(view==="actual"){location.hash=ROUTE[el]+"/"+no;return}pick[el]=no;history.replaceState(null,"","#"+ROUTE[el]+"/"+no);renderPick();$("seatpick").scrollIntoView({behavior:"smooth"})}
-function renderAll(){renderCountdowns();renderSeg();renderActual();renderPred();fillFilters();renderSeats();renderKey();renderSugNews();renderSheet();renderTracker();renderCadence();renderDelim();renderSug();renderMethod();renderPick();renderTicker()}
+function renderAll(){renderCountdowns();renderSeg();renderActual();renderPred();fillFilters();renderSeats();renderKey();renderSugNews();renderSheet();renderTracker();renderCadence();renderDelim();renderSug();renderMethod();renderPick();renderTicker();renderAttn()}
 
 /* ---------- events ---------- */
 $("lang-en").onclick=()=>{lang="en";applyLang()};
@@ -1054,6 +1062,24 @@ try{const l=localStorage.getItem(LSK+"lang");if(l==="hi"||l==="en")lang=l}catch(
 loadLocal();
 setView();
 applyLang();
+/* Wikipedia attention (attention.json, written by the free daily GitHub job). Shown apart from the prediction; never used in any score. */
+let ATT=null;
+const ATTO={spike:0,up:1,steady:2,down:3,low:4,none:5};
+const cnt=v=>typeof v==="number"&&isFinite(v)&&v>=0?Math.round(v):0;
+function spark(a){if(!Array.isArray(a)||a.length<2)return "";const v=a.map(cnt),mx=Math.max(1,...v),w=84,h=22;
+ const pts=v.map((y,i)=>`${(i*w/(v.length-1)).toFixed(1)},${(h-1-y*(h-2)/mx).toFixed(1)}`).join(" ");
+ return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(t("attnTr"))}"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="${pts}"/></svg>`}
+function renderAttn(){const tb=$("attnTbl");if(!tb)return;
+ const L=ATT&&ATT.seats&&Array.isArray(ATT.seats[el])?ATT.seats[el].filter(r=>r&&typeof r==="object"):[];
+ if(!L.length){tb.innerHTML="";$("attnMeta").textContent=t("attnNone");return}
+ const F=t("attnF"),fl=x=>Object.prototype.hasOwnProperty.call(ATTO,x)?x:"none";
+ const R=[...L].sort((a,b)=>ATTO[fl(a.flag)]-ATTO[fl(b.flag)]||cnt(b.v7)-cnt(a.v7));
+ tb.innerHTML=`<thead><tr><th>${esc(t("attnSeat"))}</th><th>${esc(t("attnMem"))}</th><th>${esc(t("attn7"))}</th><th>${esc(t("attnVs"))}</th><th>${esc(t("attnTr"))}</th><th>${esc(t("attnSig"))}</th></tr></thead><tbody>`+
+ R.map(r=>{const f=fl(r.flag),rt=typeof r.ratio==="number"&&isFinite(r.ratio)?r.ratio:null,np=Array.isArray(r.pages)?r.pages.length:0;
+  return `<tr><td><b>${esc(r.seat)}</b>${el==="LS"&&r.state?` <small class="note">${esc(r.state)}</small>`:""}</td><td>${r.member?esc(r.member):`<span class="nil">—</span>`}</td><td class="n">${fmt(cnt(r.v7))} <small class="note">(${np} ${esc(t("attnPages"))})</small></td><td class="n">${rt==null?"—":"×"+rt.toFixed(1)}</td><td>${spark(r.daily)}</td><td>${f==="spike"?`<b>${esc(F[f])}</b>`:esc(F[f])}</td></tr>`}).join("")+"</tbody>";
+ const d=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||""))?x:"—";
+ $("attnMeta").textContent=t("attnMeta").replace("{s}",d(ATT.start)).replace("{e}",d(ATT.end))}
+fetch("attention.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==="object"){ATT=j;renderAttn()}}).catch(()=>{});
 fetch("seats.json").then(r=>r.json()).then(d=>{DATA=d;renderAll();return fetch("public.json").then(r=>r.ok?r.json():null).then(applyPublic,()=>{})}).catch(()=>{$("actSource").textContent="Seat data could not load. Reload the page."});
 (async()=>{
  const timer=setTimeout(()=>setState(false),10000);

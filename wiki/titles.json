@@ -23,12 +23,13 @@
  "LS-227": {
   "seat": "Mumbai North West Lok Sabha constituency",
   "seatFor": "Mumbai North West",
-  "member": null,
+  "member": "Ravindra Waikar",
   "memberFor": "Ravindra Dattaram Walker",
   "other": {
    "seat": {},
    "member": {}
-  }
+  },
+  "manual": true
  },
  "LS-262": {
   "seat": "Jajpur Lok Sabha constituency",
