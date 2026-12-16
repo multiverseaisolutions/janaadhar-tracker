@@ -5,7 +5,8 @@ youtube/seats.json it does one YouTube search (100 quota units), one stats looku
 (1 unit) and top comments for up to 5 videos, those naming the seat first (1 unit each).
 A full run is about 6,400 of the free 10,000 units a day. It writes youtube/data.json.
 A full run also keeps a research record: the day's raw file as youtube/raw/<date>.json.gz
-(raw text, never edited) and one row per seat in youtube/collection-log.csv.
+(raw text, never edited; kept 30 days, as YouTube's policies require) and one row per seat in
+youtube/collection-log.csv (counts and queries only, no YouTube text).
 It never prints the key. Scoring is done later by the daily Claude run.
 """
 import csv
@@ -142,6 +143,12 @@ def log_run(out):
     raw = "youtube/raw/%s.json.gz" % out["date"]
     with gzip.open(raw, "wt", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
+    # YouTube API Developer Policies (III.E.4): stored API data must be deleted or refreshed
+    # within 30 days, so raw files older than 30 days are removed. The log keeps no YouTube text.
+    cut = (dt.date.fromisoformat(out["date"]) - dt.timedelta(days=30)).isoformat()
+    for name in os.listdir("youtube/raw"):
+        if name.endswith(".json.gz") and name[:10] < cut:
+            os.remove(os.path.join("youtube/raw", name))
     cfg = json.load(open("youtube/seats.json", encoding="utf-8"))
     names = {"%s-%s" % (el, s["seatNo"]): [n.lower() for n in s.get("names", [])]
              for el in ("UP", "PB", "LS") for s in cfg.get(el, [])}
