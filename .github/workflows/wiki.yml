@@ -1,0 +1,41 @@
+name: Daily Wikipedia attention fetch
+
+# Runs every morning at 06:17 IST, after the YouTube fetch and before the 7:41 IST tracker update.
+# Free: Wikimedia's API needs no key. Stores view counts and page titles only, never page text.
+# A push that changes this file or wiki/ runs it once, so a change can be checked straight away.
+on:
+  schedule:
+    - cron: "47 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/wiki.yml"
+      - "wiki/seats.json"
+      - "wiki/titles.json"
+      - "wiki/fetch.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Wikipedia page views
+        run: python3 wiki/fetch.py
+      - name: Save the data file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add attention.json wiki/titles.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Wikipedia attention $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin main && exit 0; sleep 5; done
+          exit 1
