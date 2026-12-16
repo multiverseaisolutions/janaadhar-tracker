@@ -4,9 +4,13 @@ Runs in GitHub Actions with the YOUTUBE_API_KEY repo secret. For each key seat i
 youtube/seats.json it does one YouTube search (100 quota units), one stats lookup
 (1 unit) and top comments for up to 5 videos, those naming the seat first (1 unit each).
 A full run is about 6,400 of the free 10,000 units a day. It writes youtube/data.json.
+A full run also keeps a research record: the day's raw file as youtube/raw/<date>.json.gz
+(raw text, never edited) and one row per seat in youtube/collection-log.csv.
 It never prints the key. Scoring is done later by the daily Claude run.
 """
+import csv
 import datetime as dt
+import gzip
 import json
 import os
 import sys
@@ -118,7 +122,44 @@ def main():
     out.update(ok=ok, unitsUsed=units, seats=seats,
                status="ok" if ok else "%d seat searches failed; first stop reason: %s" % (errors, stop or "see seats"))
     json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if OUT == "youtube/data.json":
+        try:
+            log_run(out)
+        except Exception as e:  # the day's data.json must still be saved
+            print("research log not written:", type(e).__name__)
     print("seats:", len(seats), "errors:", errors, "units:", units, "status:", out["status"])
+
+
+LOG = "youtube/collection-log.csv"
+LOG_COLS = ["fetched_at_utc", "date_ist", "source", "api_version", "client", "search_params", "seat",
+            "query", "videos_kept", "videos_naming_seat", "comment_videos", "comments", "error",
+            "run_units", "raw_file"]
+
+
+def log_run(out):
+    """Research record of a full run: raw archive plus one log row per seat."""
+    os.makedirs("youtube/raw", exist_ok=True)
+    raw = "youtube/raw/%s.json.gz" % out["date"]
+    with gzip.open(raw, "wt", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False)
+    cfg = json.load(open("youtube/seats.json", encoding="utf-8"))
+    names = {"%s-%s" % (el, s["seatNo"]): [n.lower() for n in s.get("names", [])]
+             for el in ("UP", "PB", "LS") for s in cfg.get(el, [])}
+    new = not os.path.exists(LOG)
+    with open(LOG, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(LOG_COLS)
+        for k, s in out.get("seats", {}).items():
+            vids = s.get("videos", [])
+            low = names.get(k, [])
+            w.writerow([out["fetchedAt"], out["date"], "YouTube", "Data API v3", "Python urllib (no client library)",
+                        "search.list type=video regionCode=IN order=relevance maxResults=25 publishedAfter=-30d; "
+                        "videos.list; commentThreads.list order=relevance maxResults=50 textFormat=plainText",
+                        k, s.get("q", ""), len(vids),
+                        sum(any(n in (v["t"] + " " + v["d"]).lower() for n in low) for v in vids),
+                        sum("comments" in v for v in vids), sum(len(v.get("comments", [])) for v in vids),
+                        s.get("error", ""), out.get("unitsUsed", ""), raw])
 
 
 if __name__ == "__main__":
