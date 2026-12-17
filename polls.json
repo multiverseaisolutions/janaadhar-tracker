@@ -1,0 +1,837 @@
+{
+ "generated": "2026-12-17T15:45:00Z",
+ "source": "English Wikipedia, opinion poll tables as listed there",
+ "license": "CC BY-SA 4.0",
+ "pages": {
+  "UP": {
+   "title": "2027 Uttar Pradesh Legislative Assembly election",
+   "url": "https://en.wikipedia.org/wiki/2027_Uttar_Pradesh_Legislative_Assembly_election"
+  },
+  "PB": {
+   "title": "2027 Punjab Legislative Assembly election",
+   "url": "https://en.wikipedia.org/wiki/2027_Punjab_Legislative_Assembly_election"
+  },
+  "LS": {
+   "title": "Opinion polling for the next Indian general election",
+   "url": "https://en.wikipedia.org/wiki/Opinion_polling_for_the_next_Indian_general_election"
+  }
+ },
+ "polls": {
+  "UP": [
+   {
+    "region": "Uttar Pradesh",
+    "kind": "seats",
+    "cols": [
+     "NDA",
+     "INDIA",
+     "BSP",
+     "Others"
+    ],
+    "rows": [
+     {
+      "date": "29 September 2026",
+      "agency": "Matrize",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "267",
+       "132",
+       "2",
+       "2"
+      ],
+      "lead": "135",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "13 September 2026",
+      "agency": "Spick Media",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "193",
+       "156",
+       "0",
+       "0"
+      ],
+      "lead": "Hung",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "10 September 2026",
+      "agency": "Survey Sarva",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "179–189",
+       "209–219",
+       "0",
+       "0"
+      ],
+      "lead": "30",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "23 April 2026",
+      "agency": "Dainik Bhaskar",
+      "sample": "6 Lakhs +",
+      "moe": "",
+      "v": [
+       "264",
+       "137",
+       "1",
+       "1"
+      ],
+      "lead": "127",
+      "flags": []
+     }
+    ]
+   },
+   {
+    "region": "Uttar Pradesh",
+    "kind": "vote",
+    "cols": [
+     "NDA",
+     "INDIA",
+     "BSP",
+     "Others"
+    ],
+    "rows": [
+     {
+      "date": "29 September 2026",
+      "agency": "Matrize",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "44%",
+       "38%",
+       "0.8%",
+       "10%"
+      ],
+      "lead": "6%",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "13 September 2026",
+      "agency": "Spick Media",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "42.13%",
+       "39.73%",
+       "10.96%",
+       "7.18%"
+      ],
+      "lead": "2.4%",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "10 September 2026",
+      "agency": "Survey Sarva",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "38.7%",
+       "40.8%",
+       "—",
+       "—"
+      ],
+      "lead": "2.1%",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "13 November 2026",
+      "agency": "Vote Vibe",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "41.9%",
+       "39.1%",
+       "6.4%",
+       "4.9%"
+      ],
+      "lead": "2.8%",
+      "flags": [
+       "noSample"
+      ]
+     }
+    ]
+   }
+  ],
+  "PB": [
+   {
+    "region": "Punjab",
+    "kind": "seats",
+    "cols": [
+     "AAP",
+     "INC",
+     "SAD",
+     "BJP",
+     "Others"
+    ],
+    "rows": [
+     {
+      "date": "15 November 2026",
+      "agency": "SCORE",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "66-79",
+       "12-29",
+       "5-9",
+       "4-12",
+       "1-5"
+      ],
+      "lead": "AAP",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "15 October 2026",
+      "agency": "SCORE",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "69-82",
+       "17-34",
+       "2-6",
+       "4-12",
+       "2-6"
+      ],
+      "lead": "AAP",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "21 September 2026",
+      "agency": "Inside Election",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "44",
+       "41",
+       "17",
+       "11",
+       "4"
+      ],
+      "lead": "Hung",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "21 September 2026",
+      "agency": "News Leader - Matrize",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "40-45",
+       "35-40",
+       "15-25",
+       "22-27",
+       "5-10"
+      ],
+      "lead": "Hung",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "16 August 2026",
+      "agency": "Desh Ka Verdict (affiliated with INC)",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "39",
+       "50",
+       "14",
+       "12",
+       "2"
+      ],
+      "lead": "Hung",
+      "flags": [
+       "noSample",
+       "affiliated"
+      ]
+     },
+     {
+      "date": "31 July 2026",
+      "agency": "People's Pulse",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "58–63",
+       "36–43",
+       "2–4",
+       "2–6",
+       "5–9"
+      ],
+      "lead": "AAP",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "17 July 2026",
+      "agency": "Aapka Opinion (affiliated with AAP)",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "67",
+       "34",
+       "4",
+       "12",
+       "N/A"
+      ],
+      "lead": "AAP",
+      "flags": [
+       "noSample",
+       "affiliated"
+      ]
+     },
+     {
+      "date": "8 July 2026",
+      "agency": "Opinions and Ratings (Poll of Polls)",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "41",
+       "61",
+       "7",
+       "8",
+       "N/A"
+      ],
+      "lead": "INC",
+      "flags": [
+       "noSample",
+       "pollOfPolls"
+      ]
+     },
+     {
+      "date": "1 June 2026",
+      "agency": "Vichar",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "45",
+       "55",
+       "5",
+       "12",
+       "N/A"
+      ],
+      "lead": "Hung",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "26 April 2026",
+      "agency": "News 4 Tak",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "43",
+       "60",
+       "9",
+       "5",
+       "N/A"
+      ],
+      "lead": "INC",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "23 March 2026",
+      "agency": "Chunavi Survey",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "36",
+       "68",
+       "7",
+       "6",
+       "N/A"
+      ],
+      "lead": "INC",
+      "flags": [
+       "noSample"
+      ]
+     }
+    ]
+   },
+   {
+    "region": "Punjab",
+    "kind": "vote",
+    "cols": [
+     "AAP",
+     "INC",
+     "SAD",
+     "BJP",
+     "WPD",
+     "Others"
+    ],
+    "rows": [
+     {
+      "date": "15 November 2026",
+      "agency": "SCORE",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "35%",
+       "23.5%",
+       "14.5%",
+       "14%",
+       "11%",
+       "2%"
+      ],
+      "lead": "AAP",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "12 November 2026",
+      "agency": "Vote Vibe",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "33.5%",
+       "27.6%",
+       "12.5%",
+       "14.7%",
+       "8.1%",
+       "3.6%"
+      ],
+      "lead": "AAP",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "15 October 2026",
+      "agency": "SCORE",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "38%",
+       "24%",
+       "12.5%",
+       "14%",
+       "8.5%",
+       "3%"
+      ],
+      "lead": "AAP",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "21 September 2026",
+      "agency": "Inside Election",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "34%",
+       "30%",
+       "12%",
+       "12%",
+       "N/A",
+       "12%"
+      ],
+      "lead": "AAP",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "21 September 2026",
+      "agency": "News Leader - Matrize",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "27%",
+       "30%",
+       "19%",
+       "16%",
+       "N/A",
+       "8%"
+      ],
+      "lead": "INC",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "25 August 2026",
+      "agency": "Vote Vibe",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "34%",
+       "30.2%",
+       "11.3%",
+       "12.2%",
+       "6.6%",
+       "5.7%"
+      ],
+      "lead": "AAP",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "31 July 2026",
+      "agency": "People's Pulse",
+      "sample": "",
+      "moe": "",
+      "v": [
+       "37%",
+       "31%",
+       "6%",
+       "8%",
+       "14%",
+       "4%"
+      ],
+      "lead": "AAP",
+      "flags": [
+       "noSample"
+      ]
+     }
+    ]
+   }
+  ],
+  "LS": [
+   {
+    "region": "India",
+    "kind": "seats",
+    "cols": [
+     "NDA",
+     "INDIA",
+     "Others"
+    ],
+    "rows": [
+     {
+      "date": "August 2026",
+      "agency": "India Today-CVoter",
+      "sample": "116,979",
+      "moe": "±5%",
+      "v": [
+       "326",
+       "185",
+       "32"
+      ],
+      "lead": "109",
+      "flags": []
+     },
+     {
+      "date": "January 2026",
+      "agency": "India Today-CVoter",
+      "sample": "125,979",
+      "moe": "±5%",
+      "v": [
+       "352",
+       "182",
+       "9"
+      ],
+      "lead": "161",
+      "flags": []
+     },
+     {
+      "date": "August 2025",
+      "agency": "India Today-CVoter",
+      "sample": "206,826",
+      "moe": "±3–5%",
+      "v": [
+       "324",
+       "208",
+       "11"
+      ],
+      "lead": "105",
+      "flags": []
+     },
+     {
+      "date": "January 2025",
+      "agency": "India Today-CVoter",
+      "sample": "125,123",
+      "moe": "±3–5%",
+      "v": [
+       "343",
+       "188",
+       "12"
+      ],
+      "lead": "143",
+      "flags": []
+     },
+     {
+      "date": "August 2024",
+      "agency": "India Today-CVoter",
+      "sample": "136,463",
+      "moe": "±3–5%",
+      "v": [
+       "299",
+       "232",
+       "12"
+      ],
+      "lead": "49",
+      "flags": []
+     }
+    ]
+   },
+   {
+    "region": "India",
+    "kind": "vote",
+    "cols": [
+     "NDA",
+     "INDIA",
+     "Others"
+    ],
+    "rows": [
+     {
+      "date": "August 2026",
+      "agency": "India Today-CVoter",
+      "sample": "116,979",
+      "moe": "±5%",
+      "v": [
+       "45.1",
+       "39.1",
+       "15.8"
+      ],
+      "lead": "6",
+      "flags": []
+     },
+     {
+      "date": "January 2026",
+      "agency": "India Today-CVoter",
+      "sample": "125,979",
+      "moe": "±5%",
+      "v": [
+       "47",
+       "39",
+       "14"
+      ],
+      "lead": "8",
+      "flags": []
+     },
+     {
+      "date": "August 2025",
+      "agency": "India Today-CVoter",
+      "sample": "206,826",
+      "moe": "±3–5%",
+      "v": [
+       "47",
+       "41",
+       "12"
+      ],
+      "lead": "6",
+      "flags": []
+     },
+     {
+      "date": "January 2025",
+      "agency": "India Today-CVoter",
+      "sample": "125,123",
+      "moe": "±3–5%",
+      "v": [
+       "47",
+       "41",
+       "12"
+      ],
+      "lead": "6",
+      "flags": []
+     },
+     {
+      "date": "August 2024",
+      "agency": "India Today-CVoter",
+      "sample": "136,463",
+      "moe": "±3–5%",
+      "v": [
+       "44",
+       "40",
+       "16"
+      ],
+      "lead": "4",
+      "flags": []
+     }
+    ]
+   },
+   {
+    "region": "Punjab",
+    "kind": "seats",
+    "cols": [
+     "NDA",
+     "INDIA",
+     "Others"
+    ],
+    "rows": [
+     {
+      "date": "August 2026",
+      "agency": "India Today-CVoter",
+      "sample": "",
+      "moe": "±5%",
+      "v": [
+       "1",
+       "11",
+       "1"
+      ],
+      "lead": "10",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "January 2026",
+      "agency": "India Today-CVoter",
+      "sample": "",
+      "moe": "±5%",
+      "v": [
+       "2",
+       "10",
+       "1"
+      ],
+      "lead": "8",
+      "flags": [
+       "noSample"
+      ]
+     }
+    ]
+   },
+   {
+    "region": "Punjab",
+    "kind": "vote",
+    "cols": [
+     "NDA",
+     "INDIA",
+     "Others"
+    ],
+    "rows": [
+     {
+      "date": "August 2026",
+      "agency": "India Today-CVoter",
+      "sample": "",
+      "moe": "±5%",
+      "v": [
+       "16",
+       "25",
+       "59"
+      ],
+      "lead": "34",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "January 2026",
+      "agency": "India Today-CVoter",
+      "sample": "",
+      "moe": "±5%",
+      "v": [
+       "23",
+       "29",
+       "48"
+      ],
+      "lead": "19",
+      "flags": [
+       "noSample"
+      ]
+     }
+    ]
+   },
+   {
+    "region": "Uttar Pradesh",
+    "kind": "seats",
+    "cols": [
+     "NDA",
+     "INDIA",
+     "Others"
+    ],
+    "rows": [
+     {
+      "date": "August 2026",
+      "agency": "India Today-CVoter",
+      "sample": "",
+      "moe": "±5%",
+      "v": [
+       "38",
+       "41",
+       "1"
+      ],
+      "lead": "3",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "January 2026",
+      "agency": "India Today-CVoter",
+      "sample": "",
+      "moe": "±5%",
+      "v": [
+       "48",
+       "31",
+       "1"
+      ],
+      "lead": "17",
+      "flags": [
+       "noSample"
+      ]
+     }
+    ]
+   },
+   {
+    "region": "Uttar Pradesh",
+    "kind": "vote",
+    "cols": [
+     "NDA",
+     "INDIA",
+     "Others"
+    ],
+    "rows": [
+     {
+      "date": "August 2026",
+      "agency": "India Today-CVoter",
+      "sample": "",
+      "moe": "±5%",
+      "v": [
+       "42",
+       "40",
+       "18"
+      ],
+      "lead": "2",
+      "flags": [
+       "noSample"
+      ]
+     },
+     {
+      "date": "January 2026",
+      "agency": "India Today-CVoter",
+      "sample": "",
+      "moe": "±5%",
+      "v": [
+       "47",
+       "42",
+       "11"
+      ],
+      "lead": "5",
+      "flags": [
+       "noSample"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "problems": []
+}
