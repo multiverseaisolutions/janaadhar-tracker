@@ -1,0 +1,47 @@
+name: Daily polls fetch
+
+# Runs every morning at 06:37 IST, after the Wikipedia views job and before the 7:30 IST tracker update.
+# Free: Wikipedia needs no key. Saves poll tables (polls.json) only.
+# On main it saves the files. A push to a claude/ branch runs a test and keeps the files as a run artifact only.
+on:
+  schedule:
+    - cron: "7 1 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - ".github/workflows/polls.yml"
+      - "wiki/polls.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: polls-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch published polls from Wikipedia
+        run: python3 wiki/polls.py
+      - name: Keep test output
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: polls-test
+          path: polls.json
+          if-no-files-found: warn
+      - name: Save the data files
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add polls.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Polls $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin main && exit 0; sleep 5; done
+          exit 1

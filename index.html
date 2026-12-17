@@ -316,6 +316,25 @@ nav a{padding:6px 9px;font-size:14px}
  <p class="note" id="attnMeta"></p>
 </div></section>
 
+<section class="band" id="topicSec" data-view="pred"><div class="wrap">
+ <span class="tag" style="background:var(--mut);color:#fff" data-t="topTag">ISSUES</span>
+ <h2 data-t="topH">Issues in the news</h2>
+ <p class="note" data-t="topNote">Which issues the news reports on the key seats covered in the last 7 days, and whether the reported facts were good or bad for the ruling side. This shows what the news covered, not what voters care about most, and it is not used in the prediction. An issue is listed only when at least two reports or two YouTube videos touch it. Caste is not scored: only reported alliances and outreach are counted, with no guess about how any community will vote.</p>
+ <div class="scroll"><table class="stack" id="topicTbl"></table></div>
+ <p class="note" id="topicMeta"></p>
+ <details class="card owneronly"><summary data-t="topGridH">Seat by seat (only you see this)</summary>
+ <p class="note" data-t="topGridNote">Each cell: the middle score of that issue's reports for the seat, with the number of reports in brackets. A cell with one report shows only the count. ▶ is the number of YouTube videos on that issue.</p>
+ <div class="scroll"><table class="stack" id="topicGrid"></table></div></details>
+</div></section>
+
+<section class="band" id="pollSec" data-view="pred"><div class="wrap">
+ <span class="tag" style="background:var(--mut);color:#fff" data-t="pollTag">POLLS</span>
+ <h2 data-t="pollH">Published opinion polls</h2>
+ <p class="note" data-t="pollNote">Surveys by other agencies, as listed on Wikipedia. They are shown for comparison and are not used in the prediction. Most cover the whole state, not single seats. Many give no sample size, and Wikipedia marks some as linked to a party; both are flagged.</p>
+ <div id="pollBox"></div>
+ <p class="note" id="pollMeta"></p>
+</div></section>
+
 <section class="band owneronly" id="sheet" data-view="pred"><div class="wrap">
  <span class="tag" style="background:var(--pred);color:#fff" data-t="predTag2">PREDICTION</span>
  <h2 data-t="sheetH">Perception sheet</h2>
@@ -442,7 +461,7 @@ nav a{padding:6px 9px;font-size:14px}
 {
 const T={
 en:{},
-hi:{attnTag:"ध्यान",attnH:"ध्यान: Wikipedia पेज व्यू",attnNote:"हर मुख्य सीट को Wikipedia पर कितने लोगों ने देखा: क्षेत्र का पेज और मौजूदा सदस्य का पेज, अंग्रेज़ी में और जहाँ हो वहाँ हिंदी या पंजाबी में। यह ध्यान दिखाता है, समर्थन नहीं। उछाल किसी विवाद से भी आ सकता है और अच्छी खबर से भी, इसलिए इसे अनुमान में नहीं जोड़ा जाता।",attnSeat:"सीट",attnMem:"मौजूदा सदस्य",attn7:"व्यू, पिछले 7 दिन",attnVs:"उससे पहले के 3 हफ़्तों की तुलना में",attnTr:"पिछले 28 दिन",attnSig:"संकेत",attnF:{spike:"उछाल",up:"बढ़त",down:"गिरावट",steady:"स्थिर",low:"व्यू बहुत कम",none:"पेज नहीं मिला"},attnNone:"अभी Wikipedia आंकड़े नहीं हैं। ये पहली रोज़ाना फ़ेच के बाद आएँगे।",attnMeta:"स्रोत: Wikimedia पेज व्यू, लोगों के (बॉट नहीं), {s} से {e} तक। उछाल का मतलब है कि पिछले 7 दिनों का रोज़ का औसत उससे पहले के 3 हफ़्तों के औसत का कम से कम दोगुना है। सिर्फ़ व्यू की गिनती रखी जाती है, कोई टेक्स्ट नहीं।",attnPage:"पेज",attnPages:"पेज",title:"जनआधार 2024–2029 ट्रैकर",subtitle:"आधिकारिक नतीजे अनुमान से अलग रखे गए हैं। नीला = जो हुआ। लाल = अनुमान।",saveLoading:"सहेजी गई एंट्री लोड हो रही हैं…",
+hi:{topTag:"मुद्दे",topH:"ख़बरों में मुद्दे",topNote:"पिछले 7 दिनों में मुख्य सीटों की ख़बरों में कौन-से मुद्दे आए, और बताए गए तथ्य सत्ताधारी पक्ष के लिए अच्छे थे या बुरे। यह दिखाता है कि ख़बरों में क्या आया, यह नहीं कि मतदाता किसे सबसे ज़रूरी मानते हैं, और यह अनुमान में इस्तेमाल नहीं होता। कोई मुद्दा तभी दिखता है जब कम से कम दो ख़बरें या दो YouTube वीडियो उससे जुड़े हों। जाति का कोई अंक नहीं दिया जाता: सिर्फ़ बताए गए गठबंधन और जनसंपर्क गिने जाते हैं, किसी समुदाय के वोट का अंदाज़ा नहीं लगाया जाता।",topGridH:"सीट-दर-सीट (सिर्फ़ आपको दिखता है)",topGridNote:"हर खाने में: उस सीट पर उस मुद्दे की ख़बरों का बीच का अंक, कोष्ठक में ख़बरों की गिनती। एक ही ख़बर हो तो सिर्फ़ गिनती दिखती है। ▶ उस मुद्दे पर YouTube वीडियो की गिनती है।",topK:{dev:"विकास और योजनाएँ",jobs:"रोज़गार, परीक्षाएँ और महँगाई",law:"क़ानून-व्यवस्था",farm:"किसान",mla:"स्थानीय विधायक/सांसद और उम्मीदवार",alliance:"गठबंधन और जनसंपर्क",drugs:"नशा"},topIssue:"मुद्दा",topSeats:"जिन मुख्य सीटों पर ख़बरें",topN:"ख़बरें",topYt:"YouTube वीडियो",topDir:"{p} के लिए तथ्यों का असर",topGood:"{p} के लिए अच्छा",topBad:"{p} के लिए बुरा",topMix:"मिला-जुला",topOf:"{n} में से",topNone:"अभी मुद्दों के आंकड़े नहीं हैं। ये अगली रोज़ाना ख़बर-जाँच के बाद आएँगे।",topMeta:"{d} तक का हफ़्ता। असर ख़बरों का बीच का अंक है, 0 (सत्ताधारी पक्ष के लिए साफ़ बुरा) से 100 (साफ़ अच्छा) तक; 50 का मतलब कोई असर नहीं। {s} मुख्य सीटें पढ़ी गईं।",pollTag:"सर्वे",pollH:"प्रकाशित ओपिनियन पोल",pollNote:"दूसरी एजेंसियों के सर्वे, जैसे Wikipedia पर दिए गए हैं। ये तुलना के लिए दिखाए जाते हैं और अनुमान में इस्तेमाल नहीं होते। ज़्यादातर पूरे राज्य के हैं, एक-एक सीट के नहीं। कई में सैंपल साइज़ नहीं दिया गया, और Wikipedia कुछ को किसी पार्टी से जुड़ा बताता है; दोनों पर निशान लगाया गया है।",pollSeats:"सीटों का अनुमान",pollVote:"वोट शेयर",pollDate:"तारीख़",pollAg:"एजेंसी",pollLead:"बढ़त",pollSample:"सैंपल",pfNoS:"सैंपल साइज़ नहीं दिया",pfAff:"पार्टी से जुड़ा",pfPoP:"कई पोलों का औसत",pollNone:"अभी पोल के आंकड़े नहीं हैं। ये अगली रोज़ाना फ़ेच के बाद आएँगे।",pollSrc:"स्रोत",pollRead:"पढ़ा गया",attnTag:"ध्यान",attnH:"ध्यान: Wikipedia पेज व्यू",attnNote:"हर मुख्य सीट को Wikipedia पर कितने लोगों ने देखा: क्षेत्र का पेज और मौजूदा सदस्य का पेज, अंग्रेज़ी में और जहाँ हो वहाँ हिंदी या पंजाबी में। यह ध्यान दिखाता है, समर्थन नहीं। उछाल किसी विवाद से भी आ सकता है और अच्छी खबर से भी, इसलिए इसे अनुमान में नहीं जोड़ा जाता।",attnSeat:"सीट",attnMem:"मौजूदा सदस्य",attn7:"व्यू, पिछले 7 दिन",attnVs:"उससे पहले के 3 हफ़्तों की तुलना में",attnTr:"पिछले 28 दिन",attnSig:"संकेत",attnF:{spike:"उछाल",up:"बढ़त",down:"गिरावट",steady:"स्थिर",low:"व्यू बहुत कम",none:"पेज नहीं मिला"},attnNone:"अभी Wikipedia आंकड़े नहीं हैं। ये पहली रोज़ाना फ़ेच के बाद आएँगे।",attnMeta:"स्रोत: Wikimedia पेज व्यू, लोगों के (बॉट नहीं), {s} से {e} तक। उछाल का मतलब है कि पिछले 7 दिनों का रोज़ का औसत उससे पहले के 3 हफ़्तों के औसत का कम से कम दोगुना है। सिर्फ़ व्यू की गिनती रखी जाती है, कोई टेक्स्ट नहीं।",attnPage:"पेज",attnPages:"पेज",title:"जनआधार 2024–2029 ट्रैकर",subtitle:"आधिकारिक नतीजे अनुमान से अलग रखे गए हैं। नीला = जो हुआ। लाल = अनुमान।",saveLoading:"सहेजी गई एंट्री लोड हो रही हैं…",
 navResults:"नतीजे और अनुमान",navSeats:"सीट तालिका",navKey:"मुख्य सीटें",navSheet:"धारणा शीट",navTracker:"ट्रैकर और लॉग",navCadence:"अपडेट नियम",navDelim:"परिसीमन",navSuggest:"सुझाव",navMethod:"तरीका और स्रोत",
 actualTag:"वास्तविक · ECI परिणाम",predTag:"अनुमान · खबरों के स्कोर से परिदृश्य",ownerNote:"हिसाब, न्यूज़ स्कोर और आपके अपने नोट सिर्फ़ आपको दिखते हैं। जिन्हें आप यह पेज भेजेंगे, उन्हें अनुमानित कुल सीटें, सीटों की स्थिति, उम्मीदवार और न्यूज़ टिकर दिखेंगे। हर बार जब आप पेज खोलेंगे, उनका दृश्य अपडेट होगा।",grH:"अनुमान में बदलाव",grCap2:"चुनाव का संयुक्त न्यूज़ स्कोर (0 से 100)। यह सिर्फ़ आपको दिखता है।",grSeatTip:"किसी एक सीट का ग्राफ़ देखने के लिए उसे \"निर्वाचन क्षेत्र खोजें\" में चुनें।",tickerL:"खबरें",tickerAll:"सभी",tkPause:"रोकें",calcH:"गणना दिखाएँ",calcNews:"इसके पीछे के न्यूज़ और YouTube स्कोर दिखाएँ",calcSheet:"अंकों वाली शीट दिखाएँ",ovrL:"इस चुनाव के लिए आपका अपना स्कोर (वैकल्पिक, 0 से 100)",predWarn:"यह आखिरी वास्तविक ECI नतीजे से शुरू होता है। स्कोर मुख्य सीटों के रोज़ के न्यूज़ और YouTube स्कोर से अपने-आप बनता है, और 50 पर वही नतीजा बिना बदलाव दिखता है। फिर सीटें सीधे गणित से खिसकती हैं। यह परिदृश्य देखने का तरीका है, पूर्वानुमान नहीं, और भार जाँचे नहीं गए हैं।",sppL:"प्रति अंक सीटें (बदल सकते हैं)",
 scoreLbl:"कुल स्कोर",scoreHow:"बदलाव = (स्कोर − 50) × प्रति अंक सीटें",resetSl:"अपने-आप वाला स्कोर इस्तेमाल करें",rangesH:"आपकी सीट सीमा (वैकल्पिक)",
@@ -562,6 +581,7 @@ const CFG={
  PB:{total:117,maj:59,inc:"AAP",opp:"INC",yr:"2022",area:"area"},
  LS:{total:543,maj:272,inc:"NDA",opp:"INDIA",yr:"2024",area:"state"}};
 const WDEF={nat:32,loc:48,yt:20};let W={...WDEF};
+var TOPK=["dev","jobs","law","farm","mla","alliance","drugs"],TOPP=null,POLLS=null;/* issues and polls (17 Dec 2026); var so boot rendering can read them */
 function cleanW(o){if(!o||typeof o!=="object")return null;const r={};for(const k of ["nat","loc","yt"]){const v=o[k];if(!Number.isInteger(v)||v<0||v>100)return null;r[k]=v}return r.nat+r.loc+r.yt===100?r:null}
 const fw=x=>String(x).replace("{nat}",W.nat).replace("{loc}",W.loc).replace("{yt}",W.yt);
 /* By-elections and vacancies after the general election: [month, seat no. in seats.json, winner, party or VACANT, source key] */
@@ -589,7 +609,7 @@ const fmt=n=>n==null?"—":Number(n).toLocaleString("en-IN");
 let lang="en",el="UP",DATA=null,page=0,sortK="no",sortD=1;
 const S=JSON.parse(JSON.stringify(DEF));
 let db=null,dbOK=false;
-const EN={attnTag:"ATTENTION",attnH:"Attention: Wikipedia page views",attnSeat:"Seat",attnMem:"Sitting member",attn7:"Views, last 7 days",attnVs:"Compared with the 3 weeks before",attnTr:"Last 28 days",attnSig:"Signal",attnF:{spike:"Spike",up:"Rising",down:"Falling",steady:"Steady",low:"Too few views to read",none:"No page found"},attnNone:"No Wikipedia data yet. It arrives after the first daily fetch.",attnMeta:"Source: Wikimedia page views by people (not bots), {s} to {e}. Spike means the last 7 days' daily average is at least twice that of the 3 weeks before. Only view counts are kept, no text.",attnPage:"page",attnPages:"pages",date:"Date",event:"Event",seat:"Seat(s)",from:"Before",to:"After",source:"Source",holder:"Sitting member now (if changed)",lean:"Lean for next election",conf:"Confidence",reason:"One-line reason",oldSeat:"Old seat",newSeat:"New seat",noteL:"Note / source",election:"Election",cand:"Candidate"};
+const EN={topK:{dev:"Development and schemes",jobs:"Jobs, exams and prices",law:"Law and order",farm:"Farmers",mla:"Local MLA/MP and candidates",alliance:"Alliances and outreach",drugs:"Drugs"},topIssue:"Issue",topSeats:"Key seats with reports",topN:"Reports",topYt:"YouTube videos",topDir:"What the facts mean for {p}",topGood:"good for {p}",topBad:"bad for {p}",topMix:"mixed",topOf:"of {n}",topNone:"No issue data yet. It arrives after the next daily news run.",topMeta:"Week to {d}. Direction is the middle score of the reports, from 0 (clearly bad for the ruling side) to 100 (clearly good); 50 means no effect either way. {s} key seats were read.",pollSeats:"seat projections",pollVote:"vote share",pollDate:"Date",pollAg:"Agency",pollLead:"Lead",pollSample:"Sample",pfNoS:"no sample size given",pfAff:"linked to a party",pfPoP:"poll of polls",pollNone:"No poll data yet. It arrives after the next daily fetch.",pollSrc:"Source",pollRead:"read on",attnTag:"ATTENTION",attnH:"Attention: Wikipedia page views",attnSeat:"Seat",attnMem:"Sitting member",attn7:"Views, last 7 days",attnVs:"Compared with the 3 weeks before",attnTr:"Last 28 days",attnSig:"Signal",attnF:{spike:"Spike",up:"Rising",down:"Falling",steady:"Steady",low:"Too few views to read",none:"No page found"},attnNone:"No Wikipedia data yet. It arrives after the first daily fetch.",attnMeta:"Source: Wikimedia page views by people (not bots), {s} to {e}. Spike means the last 7 days' daily average is at least twice that of the 3 weeks before. Only view counts are kept, no text.",attnPage:"page",attnPages:"pages",date:"Date",event:"Event",seat:"Seat(s)",from:"Before",to:"After",source:"Source",holder:"Sitting member now (if changed)",lean:"Lean for next election",conf:"Confidence",reason:"One-line reason",oldSeat:"Old seat",newSeat:"New seat",noteL:"Note / source",election:"Election",cand:"Candidate"};
 const t=k=>D[lang][k]??(lang==="hi"?T.hi[k]:undefined)??EN[k]??k;
 
 /* ---------- storage ---------- */
@@ -759,6 +779,7 @@ function applyPublic(j){if(!j||typeof j!=="object")return;pubStatic=true;
  if(!trLive&&j.trend&&typeof j.trend==="object"){const o={};for(const id in j.trend)if(/^(UP|PB|LS)-\d{4}-\d{2}$/.test(id))o[id]=j.trend[id];TRraw=o}
  if(!cnLive&&j.candidates&&typeof j.candidates==="object"){const o={};for(const id in j.candidates){const x=cleanCN(id,j.candidates[id]);if(x)o[x.el+"-"+x.seatNo]=x}CN=o}
  if(!tkLive&&j.newsTicker&&typeof j.newsTicker==="object"){tkStatic=true;TK=Object.entries(j.newsTicker).map(([id,x])=>cleanTK(id,x)).filter(Boolean)}
+ if(j.topics&&typeof j.topics==="object")TOPP=j.topics;
  if(DATA)renderAll()}
 function meterHtml(cfg,s){if(s==null||!isFinite(s))return "";const v=Math.round(Math.max(0,Math.min(100,s)));return `<div class="mth"><b>${esc(t("scoreLbl"))}: ${v}/100</b><span class="note">${esc(t("mtOwn"))}</span></div><div class="mtb" role="img" aria-label="${esc(t("scoreLbl"))} ${v}/100"><span class="mid"></span><i style="left:${v}%"></i></div><div class="mts"><span>${esc(t("mtTo").replace("{p}",cfg.opp))}</span><span>${esc(t("mtMid"))}</span><span>${esc(t("mtTo").replace("{p}",cfg.inc))}</span></div>`}
 function renderPredPublic(){const cfg=CFG[el],p=PS[el];
@@ -834,13 +855,13 @@ const num=v=>typeof v==="number"&&isFinite(v)?Math.max(0,Math.min(100,Math.round
 function cleanComp(c){c=c&&typeof c==="object"?c:{};const sc=num(c.score);return {score:sc,low:sc==null?null:num(c.low)??sc,high:sc==null?null:num(c.high)??sc,reason:String(c.reason||"").slice(0,300),sources:(Array.isArray(c.sources)?c.sources:[]).filter(okUrl).slice(0,3),outlets:(Array.isArray(c.outlets)?c.outlets:[]).filter(o=>o&&typeof o==="object").slice(0,20).map(o=>({name:String(o.name||"").slice(0,60),score:num(o.score),url:okUrl(o.url)?o.url:""})).filter(o=>o.name&&o.score!=null)}}
 function cleanNS(id,x){if(!x||!CFG[x.el]||!Number.isInteger(x.seatNo))return null;
  const h=(Array.isArray(x.history)?x.history:[]).filter(y=>y&&typeof y==="object").slice(0,12).map(y=>({week:String(y.week||"").slice(0,10),national:num(y.national),local:num(y.local)}));
- return {id,el:x.el,seatNo:x.seatNo,seat:String(x.seat||""),state:String(x.state||""),week:String(x.week||"").slice(0,10),national:cleanComp(x.national),local:cleanComp(x.local),history:h}}
+ return {id,el:x.el,seatNo:x.seatNo,seat:String(x.seat||""),state:String(x.state||""),week:String(x.week||"").slice(0,10),national:cleanComp(x.national),local:cleanComp(x.local),history:h,topics:cleanTopics(x.topics)}}
 function combine(n,l,y){let s=0,w=0;[[n,W.nat],[l,W.loc],[y,W.yt]].forEach(([v,k])=>{if(v!=null&&k>0){s+=v*k;w+=k}});return w?Math.round(s/w):null}
 /* ---------- automatic YouTube scores (written by the daily Claude run) ---------- */
 const YTC="ytScores";let YT={},ytReady=false,cfgLive=false;
 const okYt=u=>okUrl(u)&&/^https:\/\/((www|m)\.)?youtube\.com\/|^https:\/\/youtu\.be\//.test(u);
 function cleanYT(id,x){if(!x||!CFG[x.el]||!Number.isInteger(x.seatNo))return null;const sc=num(x.score);
- const vids=(Array.isArray(x.videos)?x.videos:[]).filter(v=>v&&typeof v==="object"&&okYt(v.url)).slice(0,10).map(v=>({url:v.url,channel:String(v.channel||"").slice(0,60),title:String(v.title||"").slice(0,140),views:Number.isInteger(v.views)&&v.views>=0?v.views:null,stance:[1,0,-1].includes(v.stance)?v.stance:0,date:String(v.date||"").slice(0,10)}));
+ const vids=(Array.isArray(x.videos)?x.videos:[]).filter(v=>v&&typeof v==="object"&&okYt(v.url)).slice(0,10).map(v=>({url:v.url,channel:String(v.channel||"").slice(0,60),title:String(v.title||"").slice(0,140),views:Number.isInteger(v.views)&&v.views>=0?v.views:null,stance:[1,0,-1].includes(v.stance)?v.stance:0,topic:TOPK.includes(v.topic)?v.topic:"",date:String(v.date||"").slice(0,10)}));
  const h=(Array.isArray(x.history)?x.history:[]).filter(y=>y&&typeof y==="object"&&isDate(String(y.date||""))).slice(-60).map(y=>({date:y.date,score:num(y.score)}));
  return {id,el:x.el,seatNo:x.seatNo,seat:String(x.seat||"").slice(0,80),state:String(x.state||"").slice(0,40),date:isDate(String(x.date||""))?x.date:"",score:sc,low:sc==null?null:num(x.low)??sc,high:sc==null?null:num(x.high)??sc,reason:String(x.reason||"").slice(0,300),nComments:Number.isInteger(x.nComments)&&x.nComments>=0?x.nComments:0,videos:vids,history:h}}
 function ytFor(e,no){return YT[e+"-"+no]||null}
@@ -902,8 +923,8 @@ function watchSug(){
  try{db.collection(PSC).onSnapshot(q=>{psLive=true;const o={};q.docs.forEach(d=>{const x=cleanPS(d.data());if(x)o[x.el]=x});PS=o;renderPred();renderKey();renderPick()},()=>{psLive=false;renderPred()})}catch(e){}
  try{db.collection(TRC).onSnapshot(q=>{trLive=true;const o={};q.docs.forEach(d=>{if(/^(UP|PB|LS)-\d{4}-\d{2}$/.test(d.id))o[d.id]=d.data()});TRraw=o;renderPred();renderPick()},()=>{trLive=false})}catch(e){}
  if(isOwner)try{db.collection(TSC).onSnapshot(q=>{tsLive=true;const o={};q.docs.forEach(d=>{if(/^(UP|PB|LS)-\d{4}-\d{2}$/.test(d.id))o[d.id]=d.data()});TSraw=o;renderPred();renderPick()},()=>{tsLive=false})}catch(e){}
- if(isOwner)try{db.collection(NSC).onSnapshot(q=>{nsLive=true;const o={};q.docs.forEach(d=>{const x=cleanNS(d.id,d.data());if(x)o[x.el+"-"+x.seatNo]=x});NS=o;renderPred();renderSeats();renderKey();renderSugNews();renderSheet();renderPick();renderDlgSug()},()=>{nsLive=false;renderSugNews()})}catch(e){nsLive=false;renderSugNews()}
- if(isOwner)try{db.collection(YTC).onSnapshot(q=>{ytReady=true;const o={};q.docs.forEach(d=>{const x=cleanYT(d.id,d.data());if(x)o[x.el+"-"+x.seatNo]=x});YT=o;renderPred();renderSeats();renderKey();renderSugNews();renderSheet();renderPick();renderDlgSug()},()=>{ytReady=true;renderPred()})}catch(e){ytReady=true}
+ if(isOwner)try{db.collection(NSC).onSnapshot(q=>{nsLive=true;const o={};q.docs.forEach(d=>{const x=cleanNS(d.id,d.data());if(x)o[x.el+"-"+x.seatNo]=x});NS=o;renderPred();renderSeats();renderKey();renderSugNews();renderSheet();renderPick();renderDlgSug();renderTopics()},()=>{nsLive=false;renderSugNews()})}catch(e){nsLive=false;renderSugNews()}
+ if(isOwner)try{db.collection(YTC).onSnapshot(q=>{ytReady=true;const o={};q.docs.forEach(d=>{const x=cleanYT(d.id,d.data());if(x)o[x.el+"-"+x.seatNo]=x});YT=o;renderPred();renderSeats();renderKey();renderSugNews();renderSheet();renderPick();renderDlgSug();renderTopics()},()=>{ytReady=true;renderPred()})}catch(e){ytReady=true}
  try{db.collection("config").onSnapshot(q=>{cfgLive=true;let w=null;q.docs.forEach(d=>{if(d.id==="weights")w=cleanW(d.data())});const n=w||{...WDEF};if(JSON.stringify(n)!==JSON.stringify(W)){W=n;renderAll()}},()=>{})}catch(e){}
  try{db.collection(CNC).onSnapshot(q=>{cnLive=true;const o={};q.docs.forEach(d=>{const x=cleanCN(d.id,d.data());if(x)o[x.el+"-"+x.seatNo]=x});CN=o;renderKey();renderPick()},()=>{})}catch(e){}
  try{db.collection(TKC).onSnapshot(q=>{tkLive=true;TK=q.docs.map(d=>cleanTK(d.id,d.data())).filter(Boolean);renderTicker();renderPick()},()=>{tkLive=false;renderTicker()})}catch(e){}
@@ -1043,7 +1064,7 @@ function renderPick(){
  ${isOwner?`<div class="row" style="margin-top:8px"><button type="button" class="on" data-open="${cur}">${esc(t("pickEdit"))}</button></div>`:""}</div>`;
 }
 function goSeat(no){if(view==="actual"){location.hash=ROUTE[el]+"/"+no;return}pick[el]=no;history.replaceState(null,"","#"+ROUTE[el]+"/"+no);renderPick();$("seatpick").scrollIntoView({behavior:"smooth"})}
-function renderAll(){renderCountdowns();renderSeg();renderActual();renderPred();fillFilters();renderSeats();renderKey();renderSugNews();renderSheet();renderTracker();renderCadence();renderDelim();renderSug();renderMethod();renderPick();renderTicker();renderAttn();renderMap()}
+function renderAll(){renderCountdowns();renderSeg();renderActual();renderPred();fillFilters();renderSeats();renderKey();renderSugNews();renderSheet();renderTracker();renderCadence();renderDelim();renderSug();renderMethod();renderPick();renderTicker();renderAttn();renderTopics();renderPolls();renderMap()}
 
 /* ---------- events ---------- */
 $("lang-en").onclick=()=>{lang="en";applyLang()};
@@ -1188,6 +1209,41 @@ function renderAttn(){const tb=$("attnTbl");if(!tb)return;
   return `<tr><td><b>${esc(r.seat)}</b>${el==="LS"&&r.state?` <small class="note">${esc(r.state)}</small>`:""}</td><td>${r.member?esc(r.member):`<span class="nil">—</span>`}</td><td class="n">${fmt(cnt(r.v7))} <small class="note">(${np} ${esc(t(np===1?"attnPage":"attnPages"))})</small></td><td class="n">${rt==null?"—":"×"+rt.toFixed(1)}</td><td>${spark(r.daily)}</td><td>${f==="spike"?`<b>${esc(F[f])}</b>`:esc(F[f])}</td></tr>`}).join("")+"</tbody>";
  const d=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||""))?x:"—";
  $("attnMeta").textContent=t("attnMeta").replace("{s}",d(ATT.start)).replace("{e}",d(ATT.end))}
+/* ---------- issues in the news (17 Dec 2026): counts and middle scores per issue, beside the prediction, never in it ---------- */
+function cleanTopics(a){return (Array.isArray(a)?a:[]).filter(x=>x&&typeof x==="object"&&TOPK.includes(x.k)&&Number.isInteger(x.n)&&x.n>=1).slice(0,10).map(x=>({k:x.k,n:Math.min(x.n,50),score:num(x.score)})).filter(x=>x.score!=null)}
+function topMed(a){if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return Math.round(b.length%2?b[m]:(b[m-1]+b[m])/2)}
+function topLive(e){const N=Object.values(NS).filter(x=>x.el===e&&isDate(x.week)),Y=Object.values(YT).filter(x=>x.el===e&&isDate(x.date));
+ const last=[...N.map(x=>x.week),...Y.map(x=>x.date)].sort().pop();if(!last)return null;const cut=new Date(Date.parse(last)-6*864e5).toISOString().slice(0,10),A={};let seats=0;
+ const g=k=>A[k]=A[k]||{seats:0,n:0,sc:[],yt:0};
+ N.forEach(x=>{if(x.week<cut)return;seats++;(x.topics||[]).forEach(p=>{const a=g(p.k);a.seats++;a.n+=p.n;a.sc.push(p.score)})});
+ Y.forEach(y=>{if(y.date<cut)return;y.videos.forEach(v=>{if(v.topic)g(v.topic).yt++})});
+ const t={};for(const k in A)t[k]={seats:A[k].seats,n:A[k].n,score:topMed(A[k].sc),yt:A[k].yt};return {date:last,seats,t}}
+function cleanTop(x){const i=v=>Number.isInteger(v)&&v>=0&&v<=100000?v:0;return {seats:i(x.seats),n:i(x.n),yt:i(x.yt),score:num(x.score)}}
+function topDirTxt(v){return v==null?"—":t(v>=60?"topGood":v<=40?"topBad":"topMix").replace("{p}",CFG[el].inc)}
+function renderTopics(){const tb=$("topicTbl");if(!tb||!TOPK)return;
+ const live=isOwner&&nsLive,s=live?topLive(el):(TOPP&&TOPP[el]&&typeof TOPP[el]==="object"?TOPP[el]:null),K=t("topK");
+ const L=s&&s.t&&typeof s.t==="object"?TOPK.filter(k=>s.t[k]&&typeof s.t[k]==="object").map(k=>({k,...cleanTop(s.t[k])})).filter(x=>x.n>=2||x.yt>=2):[];
+ if(!L.length){tb.innerHTML="";$("topicMeta").textContent=t("topNone")}
+ else{L.sort((a,b)=>b.n-a.n||b.yt-a.yt);const sn=Number.isInteger(s.seats)?s.seats:0;
+  tb.innerHTML=`<thead><tr><th>${esc(t("topIssue"))}</th><th>${esc(t("topSeats"))}</th><th>${esc(t("topN"))}</th><th>${esc(t("topYt"))}</th><th>${esc(t("topDir").replace("{p}",CFG[el].inc))}</th></tr></thead><tbody>`+
+  L.map(x=>`<tr><td><b>${esc(K[x.k]||x.k)}</b></td><td class="n">${x.seats}${sn?` <small class="note">${esc(t("topOf").replace("{n}",sn))}</small>`:""}</td><td class="n">${x.n}</td><td class="n">${x.yt}</td><td>${x.n>=2&&x.score!=null?`<b>${x.score}</b> ${esc(topDirTxt(x.score))}`:`<span class="nil">—</span>`}</td></tr>`).join("")+"</tbody>";
+  $("topicMeta").textContent=t("topMeta").replace("{d}",isDate(String(s.date||""))?s.date:"—").replace("{s}",sn)}
+ const gr=$("topicGrid");if(!gr)return;if(!live){gr.innerHTML="";return}
+ const cols=TOPK.filter(k=>k!=="drugs"||el!=="UP"),R=keyRows(el);
+ gr.innerHTML=`<thead><tr><th>${esc(t("cons"))}</th>${cols.map(k=>`<th>${esc(K[k]||k)}</th>`).join("")}</tr></thead><tbody>`+R.map(r=>{const x=nsFor(el,r[0]),y=ytFor(el,r[0]);
+  return `<tr><td><b>${esc(r[1])}</b></td>${cols.map(k=>{const p=x&&x.topics?x.topics.find(q=>q.k===k):null,v=y?y.videos.filter(q=>q.topic===k).length:0;
+   const a=p?(p.n>=2?`<b>${p.score}</b> <small class="note">(${p.n})</small>`:`<small class="note">(1)</small>`):"";return `<td>${a}${v?` <small class="note">▶${v}</small>`:""}${!a&&!v?`<span class="nil">·</span>`:""}</td>`}).join("")}</tr>`}).join("")+"</tbody>"}
+/* ---------- published opinion polls (17 Dec 2026): from Wikipedia via a free daily GitHub job; for comparison, never in the prediction ---------- */
+function renderPolls(){const b=$("pollBox");if(!b)return;
+ const P=POLLS&&POLLS.polls&&Array.isArray(POLLS.polls[el])?POLLS.polls[el].filter(x=>x&&typeof x==="object"&&Array.isArray(x.cols)&&Array.isArray(x.rows)).slice(0,8):[];
+ const pg=POLLS&&POLLS.pages&&POLLS.pages[el]&&typeof POLLS.pages[el]==="object"?POLLS.pages[el]:null,F={noSample:"pfNoS",affiliated:"pfAff",pollOfPolls:"pfPoP"},c=(v,n)=>esc(String(v??"").slice(0,n));
+ if(!P.length){b.innerHTML="";$("pollMeta").textContent=t("pollNone");return}
+ b.innerHTML=P.map(x=>{const cols=x.cols.slice(0,8);return `<h3 style="margin-top:14px">${c(x.region,40)} · ${esc(t(x.kind==="vote"?"pollVote":"pollSeats"))}</h3><div class="scroll"><table class="stack"><thead><tr><th>${esc(t("pollDate"))}</th><th>${esc(t("pollAg"))}</th>${cols.map(h=>`<th>${c(h,30)}</th>`).join("")}<th>${esc(t("pollLead"))}</th><th>${esc(t("pollSample"))}</th></tr></thead><tbody>`+
+  x.rows.slice(0,15).filter(r=>r&&typeof r==="object").map(r=>{const v=Array.isArray(r.v)?r.v:[],fl=(Array.isArray(r.flags)?r.flags:[]).filter(f=>F[f]);
+   return `<tr><td>${c(r.date,30)}</td><td><b>${c(r.agency,90)}</b>${fl.map(f=>` <small class="note">[${esc(t(F[f]))}]</small>`).join("")}</td>${cols.map((h,i)=>`<td class="n">${c(v[i],20)}</td>`).join("")}<td>${c(r.lead,20)}</td><td class="n">${r.sample?c(r.sample,30):`<span class="nil">—</span>`}${r.moe?` <small class="note">${c(r.moe,20)}</small>`:""}</td></tr>`}).join("")+"</tbody></table></div>"}).join("");
+ const ok=pg&&typeof pg.url==="string"&&/^https:\/\/en\.wikipedia\.org\/wiki\/[^\s"'<>]+$/.test(pg.url),gd=String(POLLS.generated||"").slice(0,10);
+ $("pollMeta").innerHTML=`${esc(t("pollSrc"))}: ${ok?`<a href="${esc(pg.url)}" target="_blank" rel="noopener noreferrer">Wikipedia: ${c(pg.title,120)}</a>`:"Wikipedia"} · CC BY-SA 4.0${isDate(gd)?` · ${esc(t("pollRead"))} ${esc(gd)}`:""}`}
+fetch("polls.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==="object"){POLLS=j;renderPolls()}}).catch(()=>{});
 fetch("attention.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&typeof j==="object"){ATT=j;renderAttn()}}).catch(()=>{});
 fetch("seats.json").then(r=>r.json()).then(d=>{DATA=d;renderAll();return fetch("public.json").then(r=>r.ok?r.json():null).then(applyPublic,()=>{})}).catch(()=>{$("actSource").textContent="Seat data could not load. Reload the page."});
 (async()=>{
