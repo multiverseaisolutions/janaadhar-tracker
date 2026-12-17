@@ -1,0 +1,53 @@
+name: Daily polls and GDELT fetch
+
+# Runs every morning at 06:37 IST, after the Wikipedia views job and before the 7:30 IST tracker update.
+# Free: Wikipedia and GDELT need no key. Saves poll tables (polls.json) and news counts (gdelt.json) only.
+# On main it saves the files. A push to a claude/ branch runs a test and keeps the files as a run artifact only.
+on:
+  schedule:
+    - cron: "7 1 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - ".github/workflows/extras.yml"
+      - "wiki/polls.py"
+      - "gdelt/fetch.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: extras-fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch published polls from Wikipedia
+        run: python3 wiki/polls.py
+      - name: Fetch news counts from GDELT
+        continue-on-error: true
+        run: python3 gdelt/fetch.py
+      - name: Keep test output
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: extras-test
+          path: |
+            polls.json
+            gdelt.json
+          if-no-files-found: warn
+      - name: Save the data files
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in polls.json gdelt.json; do [ -e "$f" ] && git add "$f"; done
+          git diff --cached --quiet && exit 0
+          git commit -m "Polls and GDELT $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin main && exit 0; sleep 5; done
+          exit 1
