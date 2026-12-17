@@ -163,9 +163,9 @@ nav a{padding:6px 9px;font-size:14px}
 #keyTbl td:has(> .nil:only-child){display:none}
 }
 /* seat maps */
-.mapwrap{max-width:760px}
-.mapbox{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:82vh;touch-action:pan-x pan-y pinch-zoom}
-.mapbox svg{display:block;width:100%;height:auto}
+.mapwrap{max-width:560px}
+.mapbox{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:70vh;touch-action:pan-x pan-y pinch-zoom}
+.mapbox svg{display:block;width:100%;height:auto;margin:0 auto}
 .mapbox path.st{stroke:#64748b;stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer}
 .mapbox path.st.ks{stroke:#111;stroke-width:1.4}
 .mapbox path.st:hover{stroke:#111;stroke-width:1.5}
@@ -1160,7 +1160,7 @@ function mapInfo(){const e=el,no=mapSel[e]??pick[e],sp=$("mapSelP"),g=MAPG[e];
  $("mapOpen").onclick=()=>goSeat(no)}
 function mapZoom(d,keep){const box=$("mapBox"),svg=box&&box.querySelector("svg");if(!svg)return;const z0=mapZ[el],z=keep?z0:Math.max(1,Math.min(8,d===0?1:z0*(d>0?2:.5)));
  const cx=(box.scrollLeft+box.clientWidth/2)/(box.scrollWidth||1),cy=(box.scrollTop+box.clientHeight/2)/(box.scrollHeight||1);
- mapZ[el]=z;svg.style.width=(z*100)+"%";
+ mapZ[el]=z;{const v=(svg.getAttribute("viewBox")||"0 0 1 1").split(" ").map(Number),ar=v[2]/(v[3]||1),cap=(ar*56).toFixed(1)+"vh";/* at 1x the whole map fits in about 56% of the screen height */svg.style.width=z===1?"min(100%,"+cap+")":"calc("+z+" * min(100%,"+cap+"))"}
  if(!keep){box.scrollLeft=cx*box.scrollWidth-box.clientWidth/2;box.scrollTop=cy*box.scrollHeight-box.clientHeight/2}}
 $("mapZi").onclick=()=>mapZoom(1);$("mapZo").onclick=()=>mapZoom(-1);$("mapZr").onclick=()=>{mapZ[el]=1;mapZoom(0,true);$("mapBox").scrollTo(0,0)};
 $("mapSt").onchange=()=>{mapStv=$("mapSt").value;mapZ.LS=1;renderMap()};
