@@ -214,8 +214,8 @@ nav a{padding:6px 9px;font-size:14px}
 </section>
 
 <section class="band hl" id="hlSec" data-view="pred" aria-label="Highlights"><div class="wrap"><div class="hlg">
- <div class="card"><h3 data-t="hlTopH">Top issues in the news this week</h3><div id="hlTop"></div><a class="more" href="#topicSec" data-t="hlTopMore">All issues ↓</a></div>
- <div class="card"><h3 data-t="hlPollH">Latest published opinion poll</h3><div id="hlPoll"></div><a class="more" href="#pollSec" data-t="hlPollMore">All polls ↓</a></div>
+ <div class="card"><h3 data-t="hlTopH">Top issues in the news this week</h3><div id="hlTop"></div><a class="more" href="#topicSec" data-jump="topicSec" data-t="hlTopMore">All issues ↓</a></div>
+ <div class="card"><h3 data-t="hlPollH">Latest published opinion poll</h3><div id="hlPoll"></div><a class="more" href="#pollSec" data-jump="pollSec" data-t="hlPollMore">All polls ↓</a></div>
 </div></div></section>
 
 <section class="band" id="results" data-view="actual" style="padding-bottom:12px"><div class="wrap">
@@ -1029,7 +1029,8 @@ function renderMethod(){
 /* ---------- pages ---------- */
 const VIEWS={actual:null,up2027:"UP",pb2027:"PB",india2029:"LS",tracker:null,method:null};
 const ROUTE={UP:"up2027",PB:"pb2027",LS:"india2029"};
-const LEGACY={results:"actual",seats:"actual",keyseats:"pred",sheet:"pred",seatpick:"pred",tracker:"tracker",cadence:"tracker",delim:"tracker",suggest:"tracker",method:"method"};
+const LEGACY={results:"actual",seats:"actual",keyseats:"pred",sheet:"pred",seatpick:"pred",tracker:"tracker",cadence:"tracker",delim:"tracker",suggest:"tracker",method:"method",topicSec:"pred",pollSec:"pred"};
+document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("a[data-jump]");if(!a)return;const n=$(a.dataset.jump);if(!n)return;ev.preventDefault();n.scrollIntoView({behavior:"smooth",block:"start"})});
 let view="actual",pick={UP:null,PB:null,LS:null};
 function setView(){
  let h=decodeURIComponent(location.hash.replace(/^#\/?/,"")),[v,no]=h.split("/"),anchor=null;
