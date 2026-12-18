@@ -45,7 +45,7 @@ figure.card{margin:12px 0}figure.card figcaption{font-weight:700;margin-bottom:6
 .mtip{position:fixed;z-index:60;max-width:330px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:8px 10px;font-size:13px;line-height:1.35;pointer-events:none}.mtip ol,.scard ol{margin:4px 0 2px;padding-left:20px}.mtip li,.scard li{margin:2px 0}.scard{margin-top:6px}
 .hl{padding-top:14px;padding-bottom:14px}
 .jb{padding:10px 0 6px;border-bottom:1px solid var(--line)}.jb h2{font-size:14px;margin:0 0 6px;font-weight:600}.jbg{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:8px}
-.jbb{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;line-height:1.25}.jbb:hover,.jbb:focus-visible{border-color:currentColor}.jbb b{display:block;font-size:14px}.jbb small{display:block;font-size:12px;opacity:.8;margin-top:2px}
+.jbb{display:block;white-space:normal;overflow-wrap:anywhere;min-width:0;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;line-height:1.25}.jbb:hover,.jbb:focus-visible{border-color:currentColor}.jbb b{display:block;font-size:14px}.jbb small{display:block;font-size:12px;opacity:.8;margin-top:2px}
 @media(max-width:640px){.jbg{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px;scroll-snap-type:x proximity}.jbb{flex:0 0 160px;scroll-snap-align:start}}
 .jbTop{position:fixed;right:14px;bottom:14px;z-index:40;border-radius:20px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:inherit;box-shadow:0 4px 14px rgba(0,0,0,.18);font:inherit;font-size:14px;cursor:pointer}
 .ca{padding-top:12px;padding-bottom:4px}.cag{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.ca h3{margin:0 0 4px;font-size:15px}.ca .big{font-size:26px;font-weight:700;line-height:1.1}.ca .big small{font-size:14px;font-weight:400}.ca ol{margin:6px 0 4px;padding-left:22px}.ca li{margin:2px 0}.ca .caN{margin:6px 0 0}.hlg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}.hlg .card h3{margin:0 0 6px;font-size:16px}.hlg ul{margin:0;padding-left:18px}.hlg li{margin:2px 0}.hlg .more{display:inline-block;margin-top:6px;font-weight:700}
@@ -214,7 +214,7 @@ nav a{padding:6px 9px;font-size:14px}
  <a href="#method" data-v="method" data-t="navMethod">Method and sources</a>
 </div></nav>
 
-<nav class="band jb" id="jumpBar" aria-labelledby="jbH"><div class="wrap"><h2 id="jbH" data-t="jbH">Jump to a section</h2><div class="jbg" id="jbList"></div></div></nav>
+<div class="band jb" id="jumpBar" role="navigation" aria-labelledby="jbH"><div class="wrap"><h2 id="jbH" data-t="jbH">Jump to a section</h2><div class="jbg" id="jbList"></div></div></div>
 <button type="button" class="jbTop" id="jbTop" hidden data-t="jbTop">↑ Sections</button>
 
 <section class="tkr" id="tickerSec" data-view="pred" aria-label="News highlights">
