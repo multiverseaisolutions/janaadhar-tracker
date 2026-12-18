@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T15:45:00Z",
+ "generated": "2026-12-18T01:52:35Z",
  "source": "English Wikipedia, opinion poll tables as listed there",
  "license": "CC BY-SA 4.0",
  "pages": {
@@ -23,7 +23,7 @@
     "kind": "seats",
     "cols": [
      "NDA",
-     "INDIA",
+     "SP+",
      "BSP",
      "Others"
     ],
@@ -97,7 +97,7 @@
     "kind": "vote",
     "cols": [
      "NDA",
-     "INDIA",
+     "SP+",
      "BSP",
      "Others"
     ],
