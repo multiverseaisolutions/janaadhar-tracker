@@ -751,7 +751,7 @@ function pubSummary(){if(!isOwner||!db||!dbOK||!DATA||!nsLive||!ytReady||!psLive
 /* ---------- graphs: dated points, saved per election and month ---------- */
 const TRC="trend",TSC="trendScores";let TRraw={},TSraw={},trLive=false,tsLive=false,trT=null,gran="weekly";
 const isDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d),i0=v=>Number.isInteger(v)&&v>=0&&v<=1000,s0=v=>Number.isInteger(v)&&v>=0&&v<=100;
-function cleanTRday(v){if(!v||!i0(v.inc)||!i0(v.opp)||!i0(v.rest))return null;const pos={};if(v.pos&&typeof v.pos==="object")for(const k in v.pos){const b=v.pos[k];if(/^\d{1,4}$/.test(k)&&Number.isInteger(b)&&b>=0&&b<=4)pos[k]=b}return {inc:v.inc,opp:v.opp,rest:v.rest,pos}}
+function cleanTRday(v){if(!v||!i0(v.inc)||!i0(v.opp)||!i0(v.rest))return null;const pos={};if(v.pos&&typeof v.pos==="object")for(const k in v.pos){const b=v.pos[k];if(/^\d{1,4}$/.test(k)&&Number.isInteger(b)&&b>=0&&b<=4)pos[k]=b}const o={inc:v.inc,opp:v.opp,rest:v.rest,pos};if(v.sc&&typeof v.sc==="object"){const sc={};for(const k in v.sc)if(/^\d{1,4}$/.test(k)&&s0(v.sc[k]))sc[k]=v.sc[k];o.sc=sc}return o}
 function cleanTSday(v){if(!v||!s0(v.score))return null;const seats={};if(v.seats&&typeof v.seats==="object")for(const k in v.seats){const b=v.seats[k];if(/^\d{1,4}$/.test(k)&&s0(b))seats[k]=b}return {score:v.score,seats}}
 function monthDocs(raw,clean){const o={UP:{},PB:{},LS:{}};for(const id in raw){const x=raw[id];if(!x||!CFG[x.el]||!x.days||typeof x.days!=="object")continue;for(const d in x.days){if(!isDate(d))continue;const v=clean(x.days[d]);if(v)o[x.el][d]=v}}return o}
 const today=()=>new Date().toLocaleDateString("en-CA");
@@ -759,9 +759,9 @@ const today=()=>new Date().toLocaleDateString("en-CA");
 function histOf(e){const K=keyRows(e),byW={};
  K.forEach(r=>{const x=nsFor(e,r[0]),y=ytFor(e,r[0]);if(!x)return;const add=(w,n,l)=>{if(!isDate(w))return;const c=combine(n,l,ytAt(y,w));if(c==null)return;(byW[w]=byW[w]||{})[r[0]]=c};add(x.week,x.national.score,x.local.score);x.history.forEach(h=>add(h.week,h.national,h.local))});
  const out={},keep=el;el=e;try{const cfg=CFG[e],[bi,bo]=baseline(),rest=cfg.total-bi-bo;
-  for(const w in byW){const m=byW[w],sc=Math.round(K.reduce((a,r)=>a+(m[r[0]]??50),0)/(K.length||1)),inc=Math.max(0,Math.min(bi+bo,Math.round(bi+(sc-50)*SPP0))),pos={};for(const k in m)pos[k]=band(m[k]);out[w]={pub:{inc,opp:bi+bo-inc,rest,pos},prv:{score:sc,seats:{...m}}}}}finally{el=keep}
+  for(const w in byW){const m=byW[w],sc=Math.round(K.reduce((a,r)=>a+(m[r[0]]??50),0)/(K.length||1)),inc=Math.max(0,Math.min(bi+bo,Math.round(bi+(sc-50)*SPP0))),pos={};for(const k in m)pos[k]=band(m[k]);out[w]={pub:{inc,opp:bi+bo-inc,rest,pos,sc:{...m}},prv:{score:sc,seats:{...m}}}}}finally{el=keep}
  return out}
-function curPoint(e){const P=pubPred(e),seats={};(DATA?DATA[e]:[]).forEach(r=>{const u=useAuto(e,r[0]);if(u.src!=="none")seats[r[0]]=u.v});return {pub:{inc:P.inc,opp:P.opp,rest:P.rest,pos:posMap(e)},prv:{score:P.score,seats}}}
+function curPoint(e){const P=pubPred(e),seats={};(DATA?DATA[e]:[]).forEach(r=>{const u=useAuto(e,r[0]);if(u.src!=="none")seats[r[0]]=u.v});return {pub:{inc:P.inc,opp:P.opp,rest:P.rest,pos:posMap(e),sc:{...seats}},prv:{score:P.score,seats}}}
 function recordTrend(){if(!isOwner||!db||!dbOK||!DATA||!nsLive||!ytReady||!trLive||!tsLive)return;clearTimeout(trT);trT=setTimeout(async()=>{
  const TR=monthDocs(TRraw,cleanTRday),TS=monthDocs(TSraw,cleanTSday),d0=today();
  for(const e of ["UP","PB","LS"]){const add={},H=histOf(e);for(const w in H)if(w<d0&&!TR[e][w])add[w]=H[w];add[d0]=curPoint(e);
@@ -804,6 +804,7 @@ function seatGraph(e,no){const A=aggr(ptsOf(e).map(([d,v])=>[d,isOwner?(v.seats?
 function applyPublic(j){if(!j||typeof j!=="object")return;pubStatic=true;
  if(!cfgLive&&j.weights){const w=cleanW(j.weights);if(w)W=w}
  if(!psLive&&j.publicSummary&&typeof j.publicSummary==="object"){const o={};for(const k in j.publicSummary){const x=cleanPS(j.publicSummary[k]);if(x)o[x.el]=x}PS=o}
+ if(!tsLive&&j.trendScores&&typeof j.trendScores==="object"){const o={};for(const id in j.trendScores)if(/^(UP|PB|LS)-\d{4}-\d{2}$/.test(id))o[id]=j.trendScores[id];TSraw=o}
  if(!trLive&&j.trend&&typeof j.trend==="object"){const o={};for(const id in j.trend)if(/^(UP|PB|LS)-\d{4}-\d{2}$/.test(id))o[id]=j.trend[id];TRraw=o}
  if(!cnLive&&j.candidates&&typeof j.candidates==="object"){const o={};for(const id in j.candidates){const x=cleanCN(id,j.candidates[id]);if(x)o[x.el+"-"+x.seatNo]=x}CN=o}
  if(!tkLive&&j.newsTicker&&typeof j.newsTicker==="object"){tkStatic=true;TK=Object.entries(j.newsTicker).map(([id,x])=>cleanTK(id,x)).filter(Boolean)}
@@ -951,7 +952,7 @@ function renderDlgSug(){if(cur==null||!$("dlg").open){$("dlgSug").innerHTML="";r
 function watchSug(){
  try{db.collection(PSC).onSnapshot(q=>{psLive=true;const o={};q.docs.forEach(d=>{const x=cleanPS(d.data());if(x)o[x.el]=x});PS=o;renderPred();renderKey();renderPick()},()=>{psLive=false;renderPred()})}catch(e){}
  try{db.collection(TRC).onSnapshot(q=>{trLive=true;const o={};q.docs.forEach(d=>{if(/^(UP|PB|LS)-\d{4}-\d{2}$/.test(d.id))o[d.id]=d.data()});TRraw=o;renderPred();renderPick()},()=>{trLive=false})}catch(e){}
- if(isOwner)try{db.collection(TSC).onSnapshot(q=>{tsLive=true;const o={};q.docs.forEach(d=>{if(/^(UP|PB|LS)-\d{4}-\d{2}$/.test(d.id))o[d.id]=d.data()});TSraw=o;renderPred();renderPick()},()=>{tsLive=false})}catch(e){}
+ if(isOwner)try{db.collection(TSC).onSnapshot(q=>{tsLive=true;const o={};q.docs.forEach(d=>{if(/^(UP|PB|LS)-\d{4}-\d{2}$/.test(d.id))o[d.id]=d.data()});TSraw=o;renderPred();renderPick();renderMap()},()=>{tsLive=false})}catch(e){}
  if(isOwner)try{db.collection(NSC).onSnapshot(q=>{nsLive=true;const o={};q.docs.forEach(d=>{const x=cleanNS(d.id,d.data());if(x)o[x.el+"-"+x.seatNo]=x});NS=o;renderPred();renderSeats();renderKey();renderSugNews();renderSheet();renderPick();renderDlgSug();renderTopics()},()=>{nsLive=false;renderSugNews()})}catch(e){nsLive=false;renderSugNews()}
  if(isOwner)try{db.collection(YTC).onSnapshot(q=>{ytReady=true;const o={};q.docs.forEach(d=>{const x=cleanYT(d.id,d.data());if(x)o[x.el+"-"+x.seatNo]=x});YT=o;renderPred();renderSeats();renderKey();renderSugNews();renderSheet();renderPick();renderDlgSug();renderTopics()},()=>{ytReady=true;renderPred()})}catch(e){ytReady=true}
  try{db.collection("config").onSnapshot(q=>{cfgLive=true;let w=null;q.docs.forEach(d=>{if(d.id==="weights")w=cleanW(d.data())});const n=w||{...WDEF};if(JSON.stringify(n)!==JSON.stringify(W)){W=n;renderAll()}},()=>{})}catch(e){}
@@ -1143,7 +1144,7 @@ const ro=new ResizeObserver(()=>drawTrend());ro.observe($("trend"));
 Object.assign(D.en,{mapH:"Map: which way each seat leans",mapLoad:"Loading the map…",mapFail:"The map could not load. Reload the page to try again.",
  mapNoteV:"Each key seat is shaded by which side its daily news and YouTube scores favour. Darker means a stronger lean, and white means the scores are even. Only the {n} key seats get scores. Every other seat is striped in the colour of the side that holds it now.",
  mapNoteO:"Each key seat is shaded by its automatic score: darker means further from 50, and white means close to 50. You see the exact score; visitors see the same map in five steps. Only the {n} key seats get scores. Every other seat is striped in the colour of the side that holds it now.",
- mapStrong:"Strong for {p}",mapLean:"Leans {p}",mapEven:"Even",mapNs:"Scored seats have a dark outline. Not scored yet, striped by who holds it now:",mapOthers:"Others or vacant",chgH:"What changed on {d}",chgLean:"Lean: {a} → {b}",chgNew:"Scored for the first time: {b}",chgScore:"Score: {a} → {b}",chgCand:"Candidate named: {n} ({p}), {d}",chgLeg:"Flashing outline: changed in the latest update",chgList:"Changed on {d}, tap a seat to see what changed:",chgNone:"No seat changed in the latest update ({d}).",
+ mapStrong:"Strong for {p}",mapLean:"Leans {p}",mapEven:"Even",mapNs:"Scored seats have a dark outline. Not scored yet, striped by who holds it now:",mapOthers:"Others or vacant",chgH:"What changed on {d}",chgLean:"Lean: {a} → {b}",chgNew:"Scored for the first time: {b}",chgScore:"Score: {a} → {b}",chgCand:"Candidate named: {n} ({p}), {d}",chgLeg:"Flashing outline: score moved 5 points or more, lean changed, or a candidate was named in the latest update",chgList:"Changed on {d}, tap a seat to see what changed:",chgNone:"No seat changed in the latest update ({d}).",
  mapScore:"Score",mapPos:"Position",mapHold:"Holds it now",mapNotScored:"Not scored yet",mapOpen:"Open this seat",mapTap:"Tap a seat to see its name and position.",
  mapAll:"All India",mapStL:"State",mapZo:"Zoom out",mapZi:"Zoom in",mapZr:"Show all",
  mapCred:"Boundaries: {dm}. {lic} Shapes are simplified so the page loads quickly on phones.",
@@ -1152,7 +1153,7 @@ Object.assign(D.en,{mapH:"Map: which way each seat leans",mapLoad:"Loading the m
 Object.assign(D.hi,{mapH:"नक्शा: हर सीट किस ओर झुकी है",mapLoad:"नक्शा खुल रहा है…",mapFail:"नक्शा नहीं खुला। पेज दोबारा खोलें।",
  mapNoteV:"हर मुख्य सीट का रंग बताता है कि उसके रोज़ के समाचार और YouTube स्कोर किस पक्ष की ओर हैं। गहरा रंग मतलब ज़्यादा झुकाव, और सफ़ेद मतलब बराबर। सिर्फ़ {n} मुख्य सीटों को स्कोर मिलता है। बाकी हर सीट पर उस पक्ष के रंग की धारियाँ हैं जिसके पास वह अभी है।",
  mapNoteO:"हर मुख्य सीट का रंग उसके अपने-आप बने स्कोर से है: 50 से जितना दूर, उतना गहरा, और 50 के पास सफ़ेद। आपको सटीक स्कोर दिखता है; बाकी लोगों को यही नक्शा पाँच श्रेणियों में दिखता है। सिर्फ़ {n} मुख्य सीटों को स्कोर मिलता है। बाकी हर सीट पर उस पक्ष के रंग की धारियाँ हैं जिसके पास वह अभी है।",
- mapStrong:"{p} की ओर मजबूत",mapLean:"{p} की ओर झुकाव",mapEven:"बराबर",mapNs:"स्कोर वाली सीटों की बाहरी रेखा गहरी है। अभी स्कोर नहीं, धारियाँ बताती हैं सीट अभी किसके पास है:",mapOthers:"अन्य या खाली",chgH:"{d} को क्या बदला",chgLean:"झुकाव: {a} → {b}",chgNew:"पहली बार स्कोर: {b}",chgScore:"स्कोर: {a} → {b}",chgCand:"उम्मीदवार घोषित: {n} ({p}), {d}",chgLeg:"चमकती रेखा: पिछले अपडेट में बदली सीट",chgList:"{d} को बदलीं, क्या बदला देखने के लिए सीट चुनें:",chgNone:"पिछले अपडेट ({d}) में कोई सीट नहीं बदली।",
+ mapStrong:"{p} की ओर मजबूत",mapLean:"{p} की ओर झुकाव",mapEven:"बराबर",mapNs:"स्कोर वाली सीटों की बाहरी रेखा गहरी है। अभी स्कोर नहीं, धारियाँ बताती हैं सीट अभी किसके पास है:",mapOthers:"अन्य या खाली",chgH:"{d} को क्या बदला",chgLean:"झुकाव: {a} → {b}",chgNew:"पहली बार स्कोर: {b}",chgScore:"स्कोर: {a} → {b}",chgCand:"उम्मीदवार घोषित: {n} ({p}), {d}",chgLeg:"चमकती रेखा: पिछले अपडेट में स्कोर 5 या ज़्यादा अंक बदला, झुकाव बदला, या उम्मीदवार घोषित हुआ",chgList:"{d} को बदलीं, क्या बदला देखने के लिए सीट चुनें:",chgNone:"पिछले अपडेट ({d}) में कोई सीट नहीं बदली।",
  mapScore:"स्कोर",mapPos:"स्थिति",mapHold:"अभी किसके पास",mapNotScored:"अभी स्कोर नहीं",mapOpen:"यह सीट खोलें",mapTap:"किसी सीट को छूएँ, उसका नाम और स्थिति दिखेगी।",
  mapAll:"पूरा भारत",mapStL:"राज्य",mapZo:"छोटा करें",mapZi:"बड़ा करें",mapZr:"पूरा दिखाएँ",
  mapCred:"सीमाएँ: {dm}। {lic} फ़ोन पर पेज जल्दी खुले, इसलिए आकार सरल किए गए हैं।",
@@ -1198,7 +1199,7 @@ function drawMap(){mapTipHide();if(!$("mapSec")||!VIEWS[view]||!DATA)return;cons
   mapBuilt=key;mapZoom(0,true)}
  {const sv=box.querySelector("svg");if(sv)sv.setAttribute("aria-label",t("mapH"))}
  CHG[e]=seatChanges(e);renderChg(e);
- box.querySelectorAll("path.st").forEach(p=>{const no=Number(p.dataset.no),s=mapSeat(e,no);p.setAttribute("fill",s?s.fill:"#e5e7eb");p.classList.toggle("ks",!!(s&&s.v!=null));p.classList.toggle("chg",!!(CHG[e].s[no]));
+ box.querySelectorAll("path.st").forEach(p=>{const no=Number(p.dataset.no),s=mapSeat(e,no);p.setAttribute("fill",s?s.fill:"#e5e7eb");p.classList.toggle("ks",!!(s&&s.v!=null));p.classList.toggle("chg",chgFlash(e,no));
   const tt=s?s.r[1]+" · "+(s.v==null?t("mapNotScored"):(isOwner?t("mapScore")+" "+s.v+" · "+mapWord(e,s.bd):mapWord(e,s.bd))):"";let ti=p.firstChild;if(!ti){ti=document.createElementNS("http://www.w3.org/2000/svg","title");p.appendChild(ti)}ti.textContent=e==="LS"?tt+chgLines(e,no).map(x=>"\n"+x).join(""):"";p.setAttribute("aria-label",tt)});
  {const G=$("mapG");if(G){G.querySelectorAll("path.ks").forEach(p=>G.appendChild(p));G.querySelectorAll("path.chg").forEach(p=>G.appendChild(p))}}
  mapInfo()}
@@ -1206,18 +1207,19 @@ function mapWord(e,b){const P=t("mapSide")[e];return b===2?t("mapEven"):t(b===0|
 /* ---------- changed seats (19 Dec 2026): seats whose lean or candidates changed in the latest update flash, and the hover box says what changed ---------- */
 function seatChanges(e){const TR=monthDocs(TRraw,cleanTRday)[e],D=Object.keys(TR).sort(),o={};if(!D.length)return {d1:null,d0:null,s:o};
  const d1=D[D.length-1],d0=D.length>1?D[D.length-2]:null,a=d0?TR[d0].pos:{},b=TR[d1].pos,add=(no,x)=>{(o[no]=o[no]||[]).push(x)};
- let TS=null;if(isOwner){const M=monthDocs(TSraw,cleanTSday)[e];if(M[d1]&&d0&&M[d0])TS=[M[d0].seats,M[d1].seats]}
+ let TS=null;if(d0){const M=monthDocs(TSraw,cleanTSday)[e],sc=d=>(TR[d]&&TR[d].sc)||(M[d]&&M[d].seats)||null,x0=sc(d0),x1=sc(d1);if(x0&&x1)TS=[x0,x1]}
  for(const no in b){if(d0&&a[no]==null)add(no,{k:"new",b:b[no]});else if(d0&&a[no]!==b[no])add(no,{k:"lean",a:a[no],b:b[no]});
-  if(TS&&TS[0][no]!=null&&TS[1][no]!=null&&TS[0][no]!==TS[1][no])add(no,{k:"score",a:TS[0][no],b:TS[1][no]})}
+  if(TS&&TS[0][no]!=null&&TS[1][no]!=null&&TS[0][no]!==TS[1][no])add(no,{k:"score",a:TS[0][no],b:TS[1][no],big:Math.abs(TS[1][no]-TS[0][no])>=CHGMIN})}
  if(e!=="LS")for(const k in CN){const x=CN[k];if(!x||x.el!==e)continue;const no=k.split("-")[1];
   (x.list||[]).forEach(c=>{if((c.status==="announced"||c.status==="probable")&&isDate(c.date)&&(d0?c.date>d0:c.date>=d1))add(no,{k:"cand",n:c.name,p:c.party,d:c.date})})}
  return {d1,d0,s:o}}
-let CHG={};
+let CHG={};const CHGMIN=5;/* a score move of 5 points or more flashes; smaller moves only show in the box */
+const chgFlash=(e,no)=>{const L=CHG[e]&&CHG[e].s[no];return !!(L&&L.some(x=>x.k!=="score"||x.big))};
 function chgLines(e,no){const C=CHG[e],L=C&&C.s[no];if(!L)return [];
- return L.map(x=>x.k==="lean"?t("chgLean").replace("{a}",mapWord(e,x.a)).replace("{b}",mapWord(e,x.b)):x.k==="new"?t("chgNew").replace("{b}",mapWord(e,x.b)):x.k==="score"?t("chgScore").replace("{a}",x.a).replace("{b}",x.b):t("chgCand").replace("{n}",x.n||"?").replace("{p}",x.p||"").replace("{d}",x.d))}
+ return [...L].sort((x,y)=>(x.k==="score"?0:1)-(y.k==="score"?0:1)).map(x=>x.k==="lean"?t("chgLean").replace("{a}",mapWord(e,x.a)).replace("{b}",mapWord(e,x.b)):x.k==="new"?t("chgNew").replace("{b}",mapWord(e,x.b)):x.k==="score"?t("chgScore").replace("{a}",x.a).replace("{b}",x.b):t("chgCand").replace("{n}",x.n||"?").replace("{p}",x.p||"").replace("{d}",x.d))}
 function chgBox(e,no){const L=chgLines(e,no);if(!L.length)return "";return `<div class="chgbox"><b>${esc(t("chgH").replace("{d}",CHG[e].d1))}</b><ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`}
 function renderChg(e){const C=CHG[e],box=$("mapChg");if(!box)return;if(!C||!C.d1){box.hidden=true;return}box.hidden=false;
- const nos=Object.keys(C.s).map(Number).filter(n=>mapIdx[e]&&mapIdx[e][n]).sort((x,y)=>x-y);
+ const nos=Object.keys(C.s).map(Number).filter(n=>mapIdx[e]&&mapIdx[e][n]&&chgFlash(e,n)).sort((x,y)=>x-y);
  box.innerHTML=nos.length?`<span class="lgchg"></span>${esc(t("chgList").replace("{d}",C.d1))} `+nos.map(n=>`<button type="button" data-chg="${n}">${esc(mapIdx[e][n][1])}</button>`).join(""):`<span class="note">${esc(t("chgNone").replace("{d}",C.d1))}</span>`}
 $("mapChg").addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-chg]");if(!b)return;mapSel[el]=Number(b.dataset.chg);mapInfo()});
 function mapInfo(){const e=el,no=mapSel[e]??pick[e],sp=$("mapSelP"),g=MAPG[e];
