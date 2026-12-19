@@ -176,6 +176,12 @@ nav a{padding:6px 9px;font-size:14px}
 .mapbox path.st{stroke:#64748b;stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer}
 .mapbox path.st.ks{stroke:#111;stroke-width:1.4}
 .mapbox path.st:hover{stroke:#111;stroke-width:1.5}
+.mapbox path.st.chg{stroke:#f59e0b;stroke-width:3;animation:chgP 1.2s ease-in-out infinite}
+@keyframes chgP{0%,100%{stroke:#f59e0b;stroke-width:3;opacity:1}50%{stroke:#111;stroke-width:1.2;opacity:.55}}
+@media(prefers-reduced-motion:reduce){.mapbox path.st.chg{animation:none}}
+.mapchg{margin:6px 0 0;font-size:13px}.mapchg button{margin:2px 4px 2px 0;padding:2px 8px;font-size:12px;border-color:#f59e0b}
+.chgbox{border-left:3px solid #f59e0b;background:rgba(245,158,11,.1);padding:4px 7px;margin:4px 0;border-radius:4px}.chgbox ul{margin:2px 0 0;padding-left:18px}
+.lgchg{display:inline-block;width:14px;height:10px;border:3px solid #f59e0b;border-radius:2px;vertical-align:middle;margin-right:4px}
 .mapbox path.ln{fill:none;stroke:#1f2937;stroke-width:1.1;vector-effect:non-scaling-stroke;pointer-events:none}
 .mapbox path.ol{fill:none;stroke:#111827;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}
 .mapbox path.sel{fill:none;stroke:#000;stroke-width:3;vector-effect:non-scaling-stroke;pointer-events:none}
@@ -279,6 +285,7 @@ nav a{padding:6px 9px;font-size:14px}
  <div class="mapctl"><div id="mapStW" hidden><label for="mapSt" id="mapStL">State</label><select id="mapSt"></select></div><div class="row" role="group" id="mapZ"><button type="button" id="mapZo" aria-label="Zoom out">−</button><button type="button" id="mapZi" aria-label="Zoom in">+</button><button type="button" id="mapZr">Show all</button></div></div>
  <div class="mapbox" id="mapBox"><p class="note" style="padding:12px" id="mapLoad">Loading the map…</p></div>
  <div class="maplg" id="mapLeg"></div>
+ <div class="mapchg" id="mapChg" hidden></div>
  <div class="info mapinfo" id="mapInfo" aria-live="polite"></div>
  <p class="note" id="mapCredit"></p>
  </div>
@@ -1136,7 +1143,7 @@ const ro=new ResizeObserver(()=>drawTrend());ro.observe($("trend"));
 Object.assign(D.en,{mapH:"Map: which way each seat leans",mapLoad:"Loading the map…",mapFail:"The map could not load. Reload the page to try again.",
  mapNoteV:"Each key seat is shaded by which side its daily news and YouTube scores favour. Darker means a stronger lean, and white means the scores are even. Only the {n} key seats get scores. Every other seat is striped in the colour of the side that holds it now.",
  mapNoteO:"Each key seat is shaded by its automatic score: darker means further from 50, and white means close to 50. You see the exact score; visitors see the same map in five steps. Only the {n} key seats get scores. Every other seat is striped in the colour of the side that holds it now.",
- mapStrong:"Strong for {p}",mapLean:"Leans {p}",mapEven:"Even",mapNs:"Scored seats have a dark outline. Not scored yet, striped by who holds it now:",mapOthers:"Others or vacant",
+ mapStrong:"Strong for {p}",mapLean:"Leans {p}",mapEven:"Even",mapNs:"Scored seats have a dark outline. Not scored yet, striped by who holds it now:",mapOthers:"Others or vacant",chgH:"What changed on {d}",chgLean:"Lean: {a} → {b}",chgNew:"Scored for the first time: {b}",chgScore:"Score: {a} → {b}",chgCand:"Candidate named: {n} ({p}), {d}",chgLeg:"Flashing outline: changed in the latest update",chgList:"Changed on {d}, tap a seat to see what changed:",chgNone:"No seat changed in the latest update ({d}).",
  mapScore:"Score",mapPos:"Position",mapHold:"Holds it now",mapNotScored:"Not scored yet",mapOpen:"Open this seat",mapTap:"Tap a seat to see its name and position.",
  mapAll:"All India",mapStL:"State",mapZo:"Zoom out",mapZi:"Zoom in",mapZr:"Show all",
  mapCred:"Boundaries: {dm}. {lic} Shapes are simplified so the page loads quickly on phones.",
@@ -1145,7 +1152,7 @@ Object.assign(D.en,{mapH:"Map: which way each seat leans",mapLoad:"Loading the m
 Object.assign(D.hi,{mapH:"नक्शा: हर सीट किस ओर झुकी है",mapLoad:"नक्शा खुल रहा है…",mapFail:"नक्शा नहीं खुला। पेज दोबारा खोलें।",
  mapNoteV:"हर मुख्य सीट का रंग बताता है कि उसके रोज़ के समाचार और YouTube स्कोर किस पक्ष की ओर हैं। गहरा रंग मतलब ज़्यादा झुकाव, और सफ़ेद मतलब बराबर। सिर्फ़ {n} मुख्य सीटों को स्कोर मिलता है। बाकी हर सीट पर उस पक्ष के रंग की धारियाँ हैं जिसके पास वह अभी है।",
  mapNoteO:"हर मुख्य सीट का रंग उसके अपने-आप बने स्कोर से है: 50 से जितना दूर, उतना गहरा, और 50 के पास सफ़ेद। आपको सटीक स्कोर दिखता है; बाकी लोगों को यही नक्शा पाँच श्रेणियों में दिखता है। सिर्फ़ {n} मुख्य सीटों को स्कोर मिलता है। बाकी हर सीट पर उस पक्ष के रंग की धारियाँ हैं जिसके पास वह अभी है।",
- mapStrong:"{p} की ओर मजबूत",mapLean:"{p} की ओर झुकाव",mapEven:"बराबर",mapNs:"स्कोर वाली सीटों की बाहरी रेखा गहरी है। अभी स्कोर नहीं, धारियाँ बताती हैं सीट अभी किसके पास है:",mapOthers:"अन्य या खाली",
+ mapStrong:"{p} की ओर मजबूत",mapLean:"{p} की ओर झुकाव",mapEven:"बराबर",mapNs:"स्कोर वाली सीटों की बाहरी रेखा गहरी है। अभी स्कोर नहीं, धारियाँ बताती हैं सीट अभी किसके पास है:",mapOthers:"अन्य या खाली",chgH:"{d} को क्या बदला",chgLean:"झुकाव: {a} → {b}",chgNew:"पहली बार स्कोर: {b}",chgScore:"स्कोर: {a} → {b}",chgCand:"उम्मीदवार घोषित: {n} ({p}), {d}",chgLeg:"चमकती रेखा: पिछले अपडेट में बदली सीट",chgList:"{d} को बदलीं, क्या बदला देखने के लिए सीट चुनें:",chgNone:"पिछले अपडेट ({d}) में कोई सीट नहीं बदली।",
  mapScore:"स्कोर",mapPos:"स्थिति",mapHold:"अभी किसके पास",mapNotScored:"अभी स्कोर नहीं",mapOpen:"यह सीट खोलें",mapTap:"किसी सीट को छूएँ, उसका नाम और स्थिति दिखेगी।",
  mapAll:"पूरा भारत",mapStL:"राज्य",mapZo:"छोटा करें",mapZi:"बड़ा करें",mapZr:"पूरा दिखाएँ",
  mapCred:"सीमाएँ: {dm}। {lic} फ़ोन पर पेज जल्दी खुले, इसलिए आकार सरल किए गए हैं।",
@@ -1180,7 +1187,7 @@ function drawMap(){mapTipHide();if(!$("mapSec")||!VIEWS[view]||!DATA)return;cons
  const sw=(f,txt)=>`<span><i style="background:${f}"></i>${esc(txt)}</span>`,stripe=(c)=>`repeating-linear-gradient(45deg,${c} 0 3px,#fff 3px 7px)`;
  const lg=(isOwner?`<span><i class="grad" style="background:linear-gradient(to right,${cs(C.inc)},#fff,${cs(C.opp)})"></i></span><span class="note">${esc(t("mapStrong").replace("{p}",P[0]))} · 50 · ${esc(t("mapStrong").replace("{p}",P[1]))}</span>`
   :[0,1,2,3,4].map(b=>sw(mapFill(e,MAPBV[b]),b===2?t("mapEven"):t(b<2?(b===0?"mapStrong":"mapLean"):(b===4?"mapStrong":"mapLean")).replace("{p}",P[b<2?0:1]))).join(""))
-  +`<span class="note" style="flex-basis:100%;margin-top:2px">${esc(t("mapNs"))}</span>`+sw(stripe(pale(C.inc)),P[0])+sw(stripe(pale(C.opp)),P[1])+sw(stripe("#cbd5e1"),t("mapOthers"));
+  +`<span class="note" style="flex-basis:100%;margin-top:2px">${esc(t("mapNs"))}</span>`+sw(stripe(pale(C.inc)),P[0])+sw(stripe(pale(C.opp)),P[1])+sw(stripe("#cbd5e1"),t("mapOthers"))+`<span><span class="lgchg"></span>${esc(t("chgLeg"))}</span>`;
  $("mapLeg").innerHTML=lg;
  if(!g){$("mapBox").innerHTML=`<p class="note" style="padding:12px">${esc(t("mapLoad"))}</p>`;mapLoad(e);mapInfo();return}
  const box=$("mapBox"),vb=mapVB(e),key=e+"|"+vb.join(",");
@@ -1190,17 +1197,36 @@ function drawMap(){mapTipHide();if(!$("mapSec")||!VIEWS[view]||!DATA)return;cons
    Object.keys(g.seats).map(no=>`<path class="st" data-no="${no}" d="${esc(g.seats[no])}"></path>`).join("")+`</g><path class="ln" d="${esc(g.lines||"")}"></path><path class="ol" d="${esc(g.outline||"")}"></path><path class="sel" id="mapSelP" d=""></path></svg>`;
   mapBuilt=key;mapZoom(0,true)}
  {const sv=box.querySelector("svg");if(sv)sv.setAttribute("aria-label",t("mapH"))}
- box.querySelectorAll("path.st").forEach(p=>{const no=Number(p.dataset.no),s=mapSeat(e,no);p.setAttribute("fill",s?s.fill:"#e5e7eb");p.classList.toggle("ks",!!(s&&s.v!=null));
-  const tt=s?s.r[1]+" · "+(s.v==null?t("mapNotScored"):(isOwner?t("mapScore")+" "+s.v+" · "+mapWord(e,s.bd):mapWord(e,s.bd))):"";let ti=p.firstChild;if(!ti){ti=document.createElementNS("http://www.w3.org/2000/svg","title");p.appendChild(ti)}ti.textContent=e==="LS"?tt:"";p.setAttribute("aria-label",tt)});
- {const G=$("mapG");if(G)G.querySelectorAll("path.ks").forEach(p=>G.appendChild(p))}
+ CHG[e]=seatChanges(e);renderChg(e);
+ box.querySelectorAll("path.st").forEach(p=>{const no=Number(p.dataset.no),s=mapSeat(e,no);p.setAttribute("fill",s?s.fill:"#e5e7eb");p.classList.toggle("ks",!!(s&&s.v!=null));p.classList.toggle("chg",!!(CHG[e].s[no]));
+  const tt=s?s.r[1]+" · "+(s.v==null?t("mapNotScored"):(isOwner?t("mapScore")+" "+s.v+" · "+mapWord(e,s.bd):mapWord(e,s.bd))):"";let ti=p.firstChild;if(!ti){ti=document.createElementNS("http://www.w3.org/2000/svg","title");p.appendChild(ti)}ti.textContent=e==="LS"?tt+chgLines(e,no).map(x=>"\n"+x).join(""):"";p.setAttribute("aria-label",tt)});
+ {const G=$("mapG");if(G){G.querySelectorAll("path.ks").forEach(p=>G.appendChild(p));G.querySelectorAll("path.chg").forEach(p=>G.appendChild(p))}}
  mapInfo()}
 function mapWord(e,b){const P=t("mapSide")[e];return b===2?t("mapEven"):t(b===0||b===4?"mapStrong":"mapLean").replace("{p}",P[b<2?0:1])}
+/* ---------- changed seats (19 Dec 2026): seats whose lean or candidates changed in the latest update flash, and the hover box says what changed ---------- */
+function seatChanges(e){const TR=monthDocs(TRraw,cleanTRday)[e],D=Object.keys(TR).sort(),o={};if(!D.length)return {d1:null,d0:null,s:o};
+ const d1=D[D.length-1],d0=D.length>1?D[D.length-2]:null,a=d0?TR[d0].pos:{},b=TR[d1].pos,add=(no,x)=>{(o[no]=o[no]||[]).push(x)};
+ let TS=null;if(isOwner){const M=monthDocs(TSraw,cleanTSday)[e];if(M[d1]&&d0&&M[d0])TS=[M[d0].seats,M[d1].seats]}
+ for(const no in b){if(d0&&a[no]==null)add(no,{k:"new",b:b[no]});else if(d0&&a[no]!==b[no])add(no,{k:"lean",a:a[no],b:b[no]});
+  if(TS&&TS[0][no]!=null&&TS[1][no]!=null&&TS[0][no]!==TS[1][no])add(no,{k:"score",a:TS[0][no],b:TS[1][no]})}
+ if(e!=="LS")for(const k in CN){const x=CN[k];if(!x||x.el!==e)continue;const no=k.split("-")[1];
+  (x.list||[]).forEach(c=>{if((c.status==="announced"||c.status==="probable")&&isDate(c.date)&&(d0?c.date>d0:c.date>=d1))add(no,{k:"cand",n:c.name,p:c.party,d:c.date})})}
+ return {d1,d0,s:o}}
+let CHG={};
+function chgLines(e,no){const C=CHG[e],L=C&&C.s[no];if(!L)return [];
+ return L.map(x=>x.k==="lean"?t("chgLean").replace("{a}",mapWord(e,x.a)).replace("{b}",mapWord(e,x.b)):x.k==="new"?t("chgNew").replace("{b}",mapWord(e,x.b)):x.k==="score"?t("chgScore").replace("{a}",x.a).replace("{b}",x.b):t("chgCand").replace("{n}",x.n||"?").replace("{p}",x.p||"").replace("{d}",x.d))}
+function chgBox(e,no){const L=chgLines(e,no);if(!L.length)return "";return `<div class="chgbox"><b>${esc(t("chgH").replace("{d}",CHG[e].d1))}</b><ul>${L.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`}
+function renderChg(e){const C=CHG[e],box=$("mapChg");if(!box)return;if(!C||!C.d1){box.hidden=true;return}box.hidden=false;
+ const nos=Object.keys(C.s).map(Number).filter(n=>mapIdx[e]&&mapIdx[e][n]).sort((x,y)=>x-y);
+ box.innerHTML=nos.length?`<span class="lgchg"></span>${esc(t("chgList").replace("{d}",C.d1))} `+nos.map(n=>`<button type="button" data-chg="${n}">${esc(mapIdx[e][n][1])}</button>`).join(""):`<span class="note">${esc(t("chgNone").replace("{d}",C.d1))}</span>`}
+$("mapChg").addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-chg]");if(!b)return;mapSel[el]=Number(b.dataset.chg);mapInfo()});
 function mapInfo(){const e=el,no=mapSel[e]??pick[e],sp=$("mapSelP"),g=MAPG[e];
  if(sp)sp.setAttribute("d",no!=null&&g&&g.seats[no]?g.seats[no]:"");
  const s=no!=null&&DATA?mapSeat(e,no):null;
  if(!s){$("mapInfo").innerHTML=`<span class="note">${esc(t("mapTap"))}</span>`;return}
  const pos=s.v==null?t("mapNotScored"):(isOwner?`${t("mapScore")} ${s.v} · ${mapWord(e,s.bd)}`:mapWord(e,s.bd));
  $("mapInfo").innerHTML=`<b>${esc(s.r[1])}</b>${s.r[2]&&e!=="PB"?` <small class="note">${esc(s.r[2])}</small>`:""}<br>${esc(t("mapHold"))}: ${s.party==="VACANT"?esc(t("vacant")):esc(s.holder)+" "+ptag(s.party)} · ${esc(t("mapPos"))}: ${esc(pos)} <button type="button" id="mapOpen" style="margin-left:6px">${esc(t("mapOpen"))}</button>`;
+ $("mapInfo").insertAdjacentHTML("beforeend",chgBox(e,no));
  if(BLOC[e])$("mapInfo").insertAdjacentHTML("beforeend",`<div class="scard">${seatCard(e,no,s,false)}</div>`);
  $("mapOpen").onclick=()=>goSeat(no)}
 function mapZoom(d,keep){const box=$("mapBox"),svg=box&&box.querySelector("svg");if(!svg)return;const z0=mapZ[el],z=keep?z0:Math.max(1,Math.min(8,d===0?1:z0*(d>0?2:.5)));
@@ -1240,7 +1266,7 @@ function blocCand(e,no,b){const B=BLOC[e],x=CN[e+"-"+no],L=(x?x.list:[]).filter(
 function seatCard(e,no,s,head){const inc=incumbentOf(e,no),O=seatOrder(e,no,s),BN=t("tipB");
  const li=O.o.map(b=>{const c=blocCand(e,no,b);const who=c.name?`<b>${esc(c.name)}</b> <small class="note">(${esc(c.st==="sit"?t("tipSit"):t(c.st==="announced"?"stAnn":"stProb"))})</small>`:`<small class="note">${esc(t(c.party?"tipNA":"tipShare"))}</small>`;
   return `<li>${c.party?ptag(c.party)+" ":""}${esc(BN[b]||b)}: ${who}</li>`}).join("");
- return (head?`<b>${esc(s.r[1])}</b>${s.r[2]&&e!=="PB"?` <small class="note">${esc(s.r[2])}</small>`:""}<br>${esc(t("tipInc"))}: ${!inc||inc.vacant?esc(t("vacant")):`<b>${esc(inc.name)}</b> ${ptag(inc.party)}`}<br>`:"")
+ return (head?`<b>${esc(s.r[1])}</b>${s.r[2]&&e!=="PB"?` <small class="note">${esc(s.r[2])}</small>`:""}${chgBox(e,no)||"<br>"}${esc(t("tipInc"))}: ${!inc||inc.vacant?esc(t("vacant")):`<b>${esc(inc.name)}</b> ${ptag(inc.party)}`}<br>`:"")
   +`<span class="note">${esc(t("tipOrd"))}${O.close?" · "+esc(t("tipClose")):""}</span><ol>${li}</ol><small class="note">${esc(t(O.basis))}</small>`}
 var mapTipNo=null;
 function mapTipHide(){const d=$("mapTip");if(d)d.hidden=true;mapTipNo=null}
