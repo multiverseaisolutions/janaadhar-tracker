@@ -1,0 +1,15 @@
+{
+  "name": "JanAadhar election tracker",
+  "short_name": "JanAadhar",
+  "description": "UP 2027, Punjab 2027 and Lok Sabha 2029 tracker. Works offline with the last saved copy.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfbf7",
+  "theme_color": "#0d47a1",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
