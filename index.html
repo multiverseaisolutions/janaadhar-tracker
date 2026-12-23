@@ -1376,5 +1376,15 @@ fetch("seats.json").then(r=>r.json()).then(d=>{DATA=d;renderAll();return fetch("
 })();
 }
 </script>
+<script>
+/* Offline copy: only on the GitHub site or a local copy on the tab, never inside Claude. */
+(function(){var h=location.hostname;if(!("serviceWorker" in navigator)||!(/\.github\.io$/.test(h)||h==="localhost"||h==="127.0.0.1"))return;
+var l=document.createElement("link");l.rel="manifest";l.href="manifest.webmanifest";document.head.appendChild(l);
+var m=document.createElement("meta");m.name="theme-color";m.content="#0d47a1";document.head.appendChild(m);
+navigator.serviceWorker.register("sw.js").catch(function(){});
+function note(){var b=document.getElementById("offlineNote");if(!b){b=document.createElement("div");b.id="offlineNote";b.setAttribute("role","status");b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99;padding:6px 10px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:13px";document.body.appendChild(b)}
+b.textContent=document.documentElement.lang==="hi"?"ऑफ़लाइन: पिछली सहेजी गई कॉपी दिख रही है":"Offline: showing the last saved copy";b.hidden=navigator.onLine}
+addEventListener("online",note);addEventListener("offline",note);if(!navigator.onLine)note()})();
+</script>
 </body>
 </html>
