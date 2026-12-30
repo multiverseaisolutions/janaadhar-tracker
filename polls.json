@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29T03:05:27Z",
+ "generated": "2026-12-30T01:58:21Z",
  "source": "English Wikipedia, opinion poll tables as listed there",
  "license": "CC BY-SA 4.0",
  "pages": {
@@ -40,22 +40,6 @@
        "2"
       ],
       "lead": "135",
-      "flags": [
-       "noSample"
-      ]
-     },
-     {
-      "date": "13 September 2026",
-      "agency": "Spick Media",
-      "sample": "",
-      "moe": "",
-      "v": [
-       "193",
-       "156",
-       "0",
-       "0"
-      ],
-      "lead": "Hung",
       "flags": [
        "noSample"
       ]
